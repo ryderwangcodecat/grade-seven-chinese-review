@@ -1,0 +1,2651 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>國七國文文豪勇者冒險複習系統（2026–2027 翰林版七上完整十課）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8f7f4;
+      color: #1c1917;
+      overflow-x: hidden;
+    }
+    .font-serif-tc {
+      font-family: 'Noto Serif TC', serif;
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 3s ease-in-out infinite;
+    }
+    @keyframes shakeHit {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shakeHit 0.4s ease-in-out;
+    }
+    .rocket-transition {
+      transition: bottom 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .flip-180 {
+      transform: rotate(180deg);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== 開局冒險大廳 Start GUI (帳號與訪客系統) ==================== -->
+  <div id="start-gui-overlay" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div class="w-full max-w-4xl bg-white rounded-3xl shadow-2xl border-2 border-amber-300 overflow-hidden my-auto">
+      <!-- 頂部橫幅 -->
+      <div class="bg-gradient-to-r from-[#1E3A5F] via-[#1D4ED8] to-[#1E3A5F] text-white p-5 sm:p-7 text-center border-b border-amber-300/40">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/50 text-amber-200 text-xs font-bold mb-2">
+          <span>📜 2026–2027學年度（10月–2月）・108課綱翰林版國文七上</span>
+        </div>
+        <div class="flex items-center justify-center gap-2.5 mb-1.5">
+          <span class="text-3xl sm:text-5xl animate-float">🏯</span>
+          <h1 class="text-xl sm:text-3xl font-black tracking-wide text-amber-200 font-serif-tc">
+            國七國文文豪勇者冒險複習系統
+          </h1>
+        </div>
+        <p class="text-xs sm:text-sm text-blue-100 max-w-2xl mx-auto">
+          全十課課文與注音註釋、修辭解析、打怪冒險、5題連勝地獄試煉、會考模擬與雙人火箭衝刺賽！
+        </p>
+      </div>
+
+      <!-- 上次登入帳號一鍵繼續橫幅 -->
+      <div id="quick-continue-banner" class="hidden mx-4 sm:mx-7 mt-4 p-4 rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-700 to-emerald-800 text-white shadow-lg border-2 border-emerald-300 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="flex items-center gap-3 text-center sm:text-left">
+          <div class="w-11 h-11 rounded-2xl bg-white/20 flex items-center justify-center text-2xl flex-shrink-0">⚡</div>
+          <div>
+            <div class="text-[11px] font-bold text-emerald-100">💾 已自動記憶你上次的勇者存檔！</div>
+            <div id="quick-continue-title" class="text-base sm:text-lg font-black text-amber-200">繼續以「勇者」冒險</div>
+            <div id="quick-continue-stats" class="text-xs text-emerald-100">Lv.1 ｜ 最高 0 連勝 ｜ 已精熟 0 / 10 課</div>
+          </div>
+        </div>
+        <button type="button" onclick="quickContinueLastAccount()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm shadow-md transition whitespace-nowrap">
+          ⚡ 一鍵繼續冒險 ➔
+        </button>
+      </div>
+
+      <!-- 雙欄選項：訪客模式 vs 建立/登入帳號 -->
+      <div class="p-4 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <!-- 左側：訪客模式 -->
+        <div class="lg:col-span-5 bg-stone-50 rounded-2xl border-2 border-stone-200 p-5 flex flex-col justify-between">
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-stone-200 text-stone-700 text-xs font-bold mb-3">
+              <span>🎒 免註冊快速體驗</span>
+            </div>
+            <h2 class="text-lg sm:text-xl font-black text-stone-800 mb-2">訪客模式 (Guest Mode)</h2>
+            <p class="text-xs sm:text-sm text-stone-600 leading-relaxed mb-4">
+              無需建立帳號或設定密碼，立即體驗全十課精讀、打怪冒險、5題連勝挑戰與雙人火箭衝刺賽！
+            </p>
+            <ul class="space-y-2 text-xs text-stone-600 mb-5">
+              <li class="flex items-start gap-2"><span>✅</span><span>完整開放第一課至第十課與所有題庫</span></li>
+              <li class="flex items-start gap-2"><span>⚠️</span><span>訪客進度僅暫存於本次分頁，關閉分頁後不會保留連勝紀錄</span></li>
+              <li class="flex items-start gap-2"><span>💡</span><span>遊玩途中隨時可點上方「註冊保存進度」轉存為永久帳號</span></li>
+            </ul>
+          </div>
+          <button type="button" onclick="enterGuestMode()" class="w-full py-3 px-4 rounded-xl bg-stone-800 hover:bg-stone-700 text-white font-black text-sm shadow transition flex items-center justify-center gap-2">
+            <span>🚀 以訪客身分直接進入</span>
+          </button>
+        </div>
+
+        <!-- 右側：建立新帳號 / 勇者登入 -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border-2 border-blue-200 p-5 flex flex-col justify-between shadow-sm">
+          <div>
+            <div class="flex gap-2 p-1 rounded-2xl bg-stone-100 mb-4">
+              <button type="button" id="tab-btn-login" onclick="switchAuthTab('login')" class="flex-1 py-2 rounded-xl font-black text-xs sm:text-sm bg-[#1E3A5F] text-amber-200 shadow transition">
+                🔑 勇者登入 (保留連勝)
+              </button>
+              <button type="button" id="tab-btn-register" onclick="switchAuthTab('register')" class="flex-1 py-2 rounded-xl font-bold text-xs sm:text-sm text-stone-600 hover:bg-stone-200 transition">
+                ✨ 建立新帳號
+              </button>
+            </div>
+
+            <div id="guest-upgrade-notice" class="hidden mb-3 p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-900 font-bold">
+              🌟 正在將你目前的訪客連勝、精熟課次與勳章保存進新帳號！
+            </div>
+
+            <div id="auth-message-box" class="hidden mb-3"></div>
+
+            <!-- 登入表單 -->
+            <div id="auth-panel-login" class="space-y-3">
+              <div>
+                <label class="block text-xs font-bold text-stone-600 mb-1">選擇本機已記憶的勇者存檔（點擊快速填入）：</label>
+                <div id="saved-accounts-list" class="flex flex-wrap gap-2 min-h-[34px] p-2 rounded-xl bg-stone-50 border border-stone-200"></div>
+              </div>
+              <div>
+                <label for="login-username" class="block text-xs font-bold text-stone-700 mb-1">勇者暱稱 / 帳號名稱</label>
+                <input id="login-username" type="text" placeholder="請輸入你的勇者暱稱" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 focus:border-[#1E3A5F] focus:outline-none text-sm" />
+              </div>
+              <div>
+                <label for="login-pin" class="block text-xs font-bold text-stone-700 mb-1">密碼 / 4位數 PIN 碼</label>
+                <input id="login-pin" type="password" placeholder="請輸入密碼" onkeydown="if(event.key==='Enter') handleAccountLogin()" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 focus:border-[#1E3A5F] focus:outline-none text-sm" />
+              </div>
+              <button type="button" onclick="handleAccountLogin()" class="w-full py-3 rounded-xl bg-gradient-to-r from-[#1E3A5F] to-blue-700 hover:from-blue-900 hover:to-blue-600 text-amber-200 font-black text-sm shadow-md transition">
+                ⚔️ 登入並載入連勝紀錄
+              </button>
+            </div>
+
+            <!-- 註冊表單 -->
+            <div id="auth-panel-register" class="hidden space-y-3">
+              <div>
+                <label for="reg-username" class="block text-xs font-bold text-stone-700 mb-1">設定勇者暱稱（例如：小傑、國文王者）</label>
+                <input id="reg-username" type="text" placeholder="請輸入想建立的帳號名稱" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 focus:border-[#1E3A5F] focus:outline-none text-sm" />
+              </div>
+              <div>
+                <label for="reg-pin" class="block text-xs font-bold text-stone-700 mb-1">設定密碼 / PIN 碼（至少 4 碼）</label>
+                <input id="reg-pin" type="password" placeholder="請設定至少 4 位數密碼" onkeydown="if(event.key==='Enter') handleAccountRegister()" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 focus:border-[#1E3A5F] focus:outline-none text-sm" />
+              </div>
+              <button type="button" onclick="handleAccountRegister()" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white font-black text-sm shadow-md transition">
+                ✨ 建立帳號並開始冒險
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-stone-500">
+            <span>🔒 雙重鏡像儲存，重新整理或重開皆自動記憶</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="exportSaveFile()" class="px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold border border-stone-300 transition">
+                📤 匯出備份
+              </button>
+              <button type="button" onclick="triggerImportSaveFile()" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-[#1E3A5F] font-bold border border-blue-200 transition">
+                📥 匯入存檔
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="save-file-import-input" accept=".json,application/json" class="hidden" onchange="handleImportSaveFile(event)" />
+
+  <!-- ==================== 頂部勇者狀態儀表板 ==================== -->
+  <header class="bg-gradient-to-r from-[#1E3A5F] via-slate-900 to-[#1E3A5F] text-white shadow-lg sticky top-0 z-30 border-b border-amber-300/30">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- 左側標題與等級 -->
+        <div class="flex items-center gap-3">
+          <span class="text-2xl sm:text-3xl">🏯</span>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-base sm:text-lg font-black text-amber-200 font-serif-tc">國七國文文豪勇者冒險系統</h1>
+              <span id="ui-level" class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-xs font-black">Lv.1</span>
+              <span id="ui-title" class="px-2 py-0.5 rounded-full bg-blue-800 text-blue-100 text-xs font-bold border border-blue-400/40">初入文壇</span>
+            </div>
+            <div class="flex items-center gap-2 mt-1">
+              <div class="w-28 sm:w-36 h-2 bg-slate-700 rounded-full overflow-hidden">
+                <div id="ui-xp-bar" class="h-full bg-amber-400 transition-all duration-300" style="width: 10%"></div>
+              </div>
+              <span class="text-[11px] text-slate-300">XP: <strong id="ui-xp" class="text-amber-300">10</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 中間數據徽章 -->
+        <div class="flex items-center gap-2 sm:gap-3 flex-wrap text-xs">
+          <div class="px-2.5 py-1.5 rounded-xl bg-slate-800/90 border border-slate-700 flex items-center gap-1.5">
+            <span>🔥</span>
+            <span class="text-slate-300">目前連勝:</span>
+            <strong id="ui-streak" class="text-amber-300 text-sm">0</strong>
+            <span class="text-slate-400">(最高 <strong id="ui-best-streak" class="text-emerald-300">0</strong>)</span>
+          </div>
+          <div class="px-2.5 py-1.5 rounded-xl bg-slate-800/90 border border-slate-700 flex items-center gap-1.5">
+            <span>⚔️</span>
+            <span class="text-slate-300">討伐:</span>
+            <strong id="ui-kills" class="text-rose-300 text-sm">0</strong>
+          </div>
+          <div class="px-2.5 py-1.5 rounded-xl bg-slate-800/90 border border-slate-700 flex items-center gap-1.5">
+            <span>🚀</span>
+            <span class="text-slate-300">火箭勝場:</span>
+            <strong id="ui-rocket-wins" class="text-sky-300 text-sm">0</strong>
+          </div>
+        </div>
+
+        <!-- 右側帳號管理 -->
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 text-xs font-bold text-amber-200 flex items-center gap-1">
+            <span>🛡️</span>
+            <span id="ui-username">訪客勇者</span>
+          </span>
+          <button type="button" id="ui-guest-save-btn" onclick="openUpgradeGuestModal()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs shadow transition">
+            💾 註冊保存進度
+          </button>
+          <button type="button" onclick="exportSaveFile()" title="下載存檔備份" class="px-2 py-1 rounded-lg bg-blue-800 hover:bg-blue-700 text-blue-100 border border-blue-500/40 font-bold text-xs transition">
+            📤 備份
+          </button>
+          <button type="button" onclick="openStartGUI(true)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-200 border border-slate-600 font-bold text-xs transition">
+            切換帳號 / 登出
+          </button>
+        </div>
+      </div>
+
+      <!-- 總精熟度進度條 -->
+      <div class="mt-2.5 pt-2 border-t border-slate-700/70 flex items-center gap-3 text-xs">
+        <span class="text-slate-300 whitespace-nowrap">📚 全十課精熟進度：<strong id="ui-mastered-count" class="text-emerald-300">0 / 10</strong></span>
+        <div class="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden">
+          <div id="ui-mastered-bar" class="h-full bg-gradient-to-r from-emerald-400 to-teal-300 transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 主導覽模式分頁列 ==================== -->
+  <nav class="bg-white border-b border-stone-200 shadow-xs">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center gap-2 overflow-x-auto">
+      <button type="button" onclick="switchMainMode('study')" id="nav-mode-study" class="px-4 py-2.5 rounded-xl font-black text-xs sm:text-sm bg-[#1E3A5F] text-amber-200 shadow transition whitespace-nowrap">
+        📖 課文精讀殿堂（十課完整）
+      </button>
+      <button type="button" onclick="switchMainMode('battle')" id="nav-mode-battle" class="px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-stone-100 hover:bg-stone-200 text-stone-700 transition whitespace-nowrap">
+        ⚔️ 打怪冒險模式
+      </button>
+      <button type="button" onclick="switchMainMode('streak')" id="nav-mode-streak" class="px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-stone-100 hover:bg-stone-200 text-stone-700 transition whitespace-nowrap">
+        🔥 5題連勝地獄試煉
+      </button>
+      <button type="button" onclick="switchMainMode('exam')" id="nav-mode-exam" class="px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-stone-100 hover:bg-stone-200 text-stone-700 transition whitespace-nowrap">
+        📝 會考仿真測驗
+      </button>
+      <button type="button" onclick="switchMainMode('rocket')" id="nav-mode-rocket" class="px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-gradient-to-r from-indigo-600 to-purple-700 text-white shadow transition whitespace-nowrap">
+        🚀 火箭衝刺賽 (1P / 2P分屏)
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== 主內容工作區 ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5">
+
+    <!-- 1. 課文精讀殿堂 -->
+    <section id="section-study" class="space-y-4">
+      <div class="bg-white rounded-2xl border border-stone-200 p-3.5 sm:p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" onclick="toggleAnnotationsVisibility()" id="btn-toggle-notes" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-xs border border-amber-300 transition">
+            👁️ 隱藏注音與註釋（自測模式）
+          </button>
+          <button type="button" onclick="cycleFontSize()" class="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-xs border border-stone-300 transition">
+            🔠 切換字體大小
+          </button>
+        </div>
+        <button type="button" onclick="startLessonStreakTrial()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-xs shadow transition">
+          🔥 專練本課 5 題連勝挑戰
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- 左側十課選單 -->
+        <aside id="lesson-nav-list" class="lg:col-span-3 space-y-2"></aside>
+        <!-- 右側課文與解析主體 -->
+        <div id="lesson-detail-container" class="lg:col-span-9"></div>
+      </div>
+    </section>
+
+    <!-- 2. 打怪冒險模式 -->
+    <section id="section-battle" class="hidden space-y-5">
+      <div id="battle-lobby-view" class="space-y-5">
+        <div class="bg-gradient-to-r from-slate-900 via-[#1E3A5F] to-slate-900 text-white rounded-3xl p-5 sm:p-6 border border-amber-300/30 shadow-lg">
+          <h2 class="text-xl sm:text-2xl font-black text-amber-200 font-serif-tc mb-1">⚔️ 文豪勇者・五大守護魔王討伐戰</h2>
+          <p class="text-xs sm:text-sm text-blue-100">答對題目發動暴擊扣魔王 25 HP！答錯將遭到魔王反擊扣 25 HP。擊敗魔王可獲得專屬榮譽勳章！</p>
+        </div>
+
+        <!-- 勳章展示牆 -->
+        <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-xs">
+          <h3 class="text-sm font-black text-[#1E3A5F] mb-3">🏅 勇者榮譽勳章展示牆</h3>
+          <div id="medal-wall-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-3"></div>
+        </div>
+
+        <!-- 魔王列表 -->
+        <div id="monster-lobby-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- 戰鬥舞台 -->
+      <div id="battle-arena-view" class="hidden bg-slate-900 text-white rounded-3xl p-5 sm:p-7 border-2 border-amber-400/50 shadow-2xl space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+          <span id="battle-stage-title" class="text-base sm:text-lg font-black text-amber-300">⚔️ 魔王決戰</span>
+          <button type="button" onclick="exitBossBattle()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 border border-slate-600">
+            撤退回大廳
+          </button>
+        </div>
+
+        <!-- 雙方血條 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div id="player-battle-card" class="p-4 rounded-2xl bg-slate-800/90 border border-emerald-500/40">
+            <div class="flex justify-between items-center mb-1.5 text-sm font-bold">
+              <span>🛡️ <span id="battle-player-name">文豪勇者</span></span>
+              <span class="text-emerald-300"><span id="battle-player-hp">100</span> / 100 HP</span>
+            </div>
+            <div class="w-full h-3 bg-slate-700 rounded-full overflow-hidden">
+              <div id="battle-player-hp-bar" class="h-full bg-emerald-400 transition-all duration-300" style="width: 100%"></div>
+            </div>
+          </div>
+
+          <div id="boss-battle-card" class="p-4 rounded-2xl bg-slate-800/90 border border-rose-500/40">
+            <div class="flex justify-between items-center mb-1.5 text-sm font-bold">
+              <span><span id="battle-boss-icon">👹</span> <span id="battle-boss-name">守護魔王</span></span>
+              <span class="text-rose-300"><span id="battle-boss-hp">100</span> / 100 HP</span>
+            </div>
+            <div class="w-full h-3 bg-slate-700 rounded-full overflow-hidden">
+              <div id="battle-boss-hp-bar" class="h-full bg-rose-500 transition-all duration-300" style="width: 100%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 題目區 -->
+        <div class="bg-slate-800 rounded-2xl p-5 border border-slate-700 space-y-4">
+          <div class="flex items-center justify-between text-xs text-amber-300 font-bold">
+            <span id="battle-q-tag">第 1 課</span>
+            <span>每次答題題目與選項皆重新洗牌</span>
+          </div>
+          <p id="battle-q-text" class="text-base sm:text-lg font-bold leading-relaxed"></p>
+          <div id="battle-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          <div id="battle-feedback-box" class="hidden p-4 rounded-xl text-xs sm:text-sm leading-relaxed"></div>
+          <div id="battle-next-wrap" class="hidden text-right">
+            <button type="button" onclick="nextBossQuestion()" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm shadow">
+              下一回合 ➔
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 5題連勝地獄試煉 -->
+    <section id="section-streak" class="hidden space-y-5">
+      <div class="bg-gradient-to-r from-rose-900 via-red-800 to-amber-900 text-white rounded-3xl p-5 sm:p-6 shadow-lg border border-amber-300/40 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-black text-amber-200 font-serif-tc">🔥 5題連勝地獄試煉（一題錯即歸零）</h2>
+          <p class="text-xs sm:text-sm text-rose-100 mt-1">連續答對 5 題即可獲得 +100 XP 與大量連勝紀錄；一旦答錯任何 1 題，目前連勝立刻歸 0！</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="streak-lesson-filter" onchange="startStreakQuiz()" class="px-3 py-2 rounded-xl bg-slate-900 text-amber-200 border border-amber-300/50 text-xs font-bold">
+            <option value="all">全十課綜合隨機題庫</option>
+          </select>
+          <button type="button" onclick="startStreakQuiz()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs shadow">
+            🔄 重新開始挑戰
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl border border-stone-200 p-5 sm:p-7 shadow-sm space-y-5">
+        <!-- 5格連勝進度條 -->
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs sm:text-sm font-black text-stone-700">本輪試煉進度（<span id="streak-progress-num" class="text-rose-600">0</span> / 5 題）：</span>
+          <div id="streak-dots" class="flex items-center gap-2"></div>
+        </div>
+
+        <div class="p-4 sm:p-5 rounded-2xl bg-stone-50 border border-stone-200 space-y-4">
+          <div class="text-xs font-bold text-[#1E3A5F]" id="streak-q-tag">題目來源</div>
+          <p id="streak-q-text" class="text-base sm:text-lg font-bold text-stone-900 leading-relaxed"></p>
+          <div id="streak-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          <div id="streak-feedback-box" class="hidden p-4 rounded-xl text-xs sm:text-sm leading-relaxed"></div>
+          <div id="streak-next-wrap" class="hidden text-right">
+            <button type="button" onclick="nextStreakQuestion()" class="px-5 py-2.5 rounded-xl bg-[#1E3A5F] hover:bg-blue-800 text-amber-200 font-black text-sm shadow">
+              繼續下一題 ➔
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 會考仿真測驗 -->
+    <section id="section-exam" class="hidden space-y-5">
+      <div id="exam-setup-view" class="bg-white rounded-3xl border border-stone-200 p-6 sm:p-8 shadow-sm text-center space-y-5">
+        <div class="text-4xl">📝</div>
+        <h2 class="text-2xl font-black text-[#1E3A5F] font-serif-tc">國七上國文會考仿真測驗（每次全題庫重新洗牌）</h2>
+        <p class="text-xs sm:text-sm text-stone-600 max-w-xl mx-auto">
+          系統將從全十課精選題庫中隨機抽取題目並打亂選項順序，測驗結束後自動評定會考等級並彙整「本次錯題訂正本」。
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button type="button" onclick="startMockExam(10)" class="px-6 py-3 rounded-2xl bg-[#1E3A5F] hover:bg-blue-800 text-amber-200 font-black text-sm shadow-md transition">
+            📄 開始 10 題標準卷
+          </button>
+          <button type="button" onclick="startMockExam(20)" class="px-6 py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm shadow-md transition">
+            🏆 開始 20 題全冊總複習卷
+          </button>
+        </div>
+      </div>
+
+      <div id="exam-running-view" class="hidden bg-white rounded-3xl border border-stone-200 p-5 sm:p-7 shadow-sm space-y-4">
+        <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+          <span class="text-sm font-black text-[#1E3A5F]">第 <span id="exam-q-num">1</span> / <span id="exam-q-total">10</span> 題</span>
+          <span id="exam-q-tag" class="px-2.5 py-1 rounded-full bg-blue-50 text-[#1E3A5F] text-xs font-bold"></span>
+        </div>
+        <p id="exam-q-text" class="text-base sm:text-lg font-bold text-stone-900 leading-relaxed"></p>
+        <div id="exam-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        <div id="exam-feedback-box" class="hidden p-4 rounded-xl text-xs sm:text-sm leading-relaxed"></div>
+        <div id="exam-next-wrap" class="hidden text-right">
+          <button type="button" onclick="nextExamQuestion()" class="px-5 py-2.5 rounded-xl bg-[#1E3A5F] hover:bg-blue-800 text-amber-200 font-black text-sm shadow">
+            下一題 ➔
+          </button>
+        </div>
+      </div>
+
+      <div id="exam-result-view" class="hidden bg-white rounded-3xl border border-stone-200 p-6 sm:p-8 shadow-sm space-y-5">
+        <div class="text-center space-y-2 border-b border-stone-100 pb-5">
+          <div id="exam-grade-badge" class="inline-block px-4 py-1.5 rounded-full bg-amber-100 text-amber-900 font-black text-sm">精熟 A++</div>
+          <h3 class="text-2xl sm:text-3xl font-black text-[#1E3A5F]">總分：<span id="exam-final-score">100</span> 分</h3>
+          <p id="exam-score-summary" class="text-xs sm:text-sm text-stone-600"></p>
+          <div class="pt-2">
+            <button type="button" onclick="resetExamToSetup()" class="px-5 py-2.5 rounded-xl bg-[#1E3A5F] hover:bg-blue-800 text-amber-200 font-black text-xs sm:text-sm shadow">
+              🔄 再測驗一次
+            </button>
+          </div>
+        </div>
+        <div>
+          <h4 class="text-sm font-black text-rose-700 mb-3">📌 本次錯題訂正本</h4>
+          <div id="exam-wrong-list" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 🚀 火箭衝刺賽 (先複習再出發 + 單人打AI / 雙人分屏對決) -->
+    <section id="section-rocket" class="hidden space-y-5">
+      <!-- 步驟一：賽前複習與模式設定 -->
+      <div id="rocket-setup-view" class="space-y-5">
+        <div class="bg-gradient-to-r from-slate-950 via-indigo-950 to-purple-950 text-white rounded-3xl p-5 sm:p-7 border border-indigo-400/40 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+            <div>
+              <span class="px-3 py-1 rounded-full bg-indigo-500/30 border border-indigo-300/40 text-indigo-200 text-xs font-bold">🚀 限時 60 秒・先登頂 20 層者勝</span>
+              <h2 class="text-2xl sm:text-3xl font-black text-amber-200 font-serif-tc mt-2">文豪火箭太空衝刺賽</h2>
+              <p class="text-xs sm:text-sm text-indigo-100 mt-1">
+                規則：答對 <strong>+1 層</strong>，答錯 <strong>-2 層</strong>（最低 0 層）！率先衝上 <strong>第 20 層</strong> 或 <strong>1 分鐘時間到層數最高者</strong> 獲勝！
+              </p>
+            </div>
+          </div>
+
+          <!-- 範圍與模式設定 -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-slate-900/80 p-4 rounded-2xl border border-indigo-500/30">
+            <div>
+              <label class="block text-xs font-bold text-indigo-200 mb-1.5">1️⃣ 選擇複習與比賽課次範圍</label>
+              <select id="rocket-scope-select" onchange="renderRocketReviewCards()" class="w-full px-3 py-2.5 rounded-xl bg-slate-800 text-white border border-slate-600 text-xs sm:text-sm font-bold">
+                <option value="all">全十課綜合大亂鬥（第1～10課）</option>
+                <option value="first5">期中範圍（第1～5課）</option>
+                <option value="last5">期末範圍（第6～10課）</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-indigo-200 mb-1.5">2️⃣ 選擇對戰模式</label>
+              <select id="rocket-mode-select" onchange="toggleRocketModeOptions()" class="w-full px-3 py-2.5 rounded-xl bg-slate-800 text-white border border-slate-600 text-xs sm:text-sm font-bold">
+                <option value="bot">🤖 單人挑戰 AI 電腦（單螢幕・1台火箭）</option>
+                <option value="2p">👥 雙人同機對決（螢幕切半・各1台火箭）</option>
+              </select>
+            </div>
+
+            <div id="rocket-bot-diff-wrap">
+              <label class="block text-xs font-bold text-indigo-200 mb-1.5">3️⃣ AI 電腦推進速度</label>
+              <select id="rocket-bot-speed" class="w-full px-3 py-2.5 rounded-xl bg-slate-800 text-white border border-slate-600 text-xs sm:text-sm font-bold">
+                <option value="5500">🐢 輕鬆巡航（每 5.5 秒升 1 層）</option>
+                <option value="3800" selected>🚀 標準競速（每 3.8 秒升 1 層）</option>
+                <option value="2500">🔥 地獄渦輪（每 2.5 秒升 1 層）</option>
+              </select>
+            </div>
+
+            <div id="rocket-2p-flip-wrap" class="hidden">
+              <label class="block text-xs font-bold text-indigo-200 mb-1.5">3️⃣ 雙人遊玩裝置與螢幕方向（電腦鍵盤 / 手機觸控）</label>
+              <div class="p-2.5 rounded-xl bg-slate-800 border border-slate-600 space-y-2 text-xs font-bold">
+                <div class="text-amber-300 text-[11px]">⌨️ 電腦鍵盤：玩家1用 <kbd class="px-1.5 py-0.5 bg-slate-700 rounded">W/A/S/D</kbd> ｜ 玩家2用 <kbd class="px-1.5 py-0.5 bg-slate-700 rounded">1/2/3/4</kbd></div>
+                <label class="flex items-center gap-2 cursor-pointer text-slate-200">
+                  <input type="checkbox" id="rocket-flip-p2" class="w-4 h-4 accent-amber-400" />
+                  <span>🔄 手機面對面模式：將玩家2畫面翻轉 180°（電腦玩請勿勾選）</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- 電腦鍵盤按鍵操作提示橫幅 -->
+          <div class="mt-4 p-3.5 rounded-2xl bg-indigo-900/60 border border-indigo-400/40 flex flex-wrap items-center justify-between gap-2 text-xs text-indigo-100">
+            <div class="flex items-center gap-2 font-bold">
+              <span>⌨️ 電腦版快捷鍵支援（同時支援滑鼠點擊與觸控）：</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-900/90 border border-sky-400/40 text-sky-200 font-bold">
+                單人 / 玩家1：<kbd class="px-1.5 py-0.5 bg-sky-800 text-white rounded">W</kbd> 選項1 ・ <kbd class="px-1.5 py-0.5 bg-sky-800 text-white rounded">A</kbd> 選項2 ・ <kbd class="px-1.5 py-0.5 bg-sky-800 text-white rounded">S</kbd> 選項3 ・ <kbd class="px-1.5 py-0.5 bg-sky-800 text-white rounded">D</kbd> 選項4
+              </span>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-900/90 border border-purple-400/40 text-purple-200 font-bold">
+                雙人模式 玩家2：<kbd class="px-1.5 py-0.5 bg-purple-800 text-white rounded">1</kbd> 選項1 ・ <kbd class="px-1.5 py-0.5 bg-purple-800 text-white rounded">2</kbd> 選項2 ・ <kbd class="px-1.5 py-0.5 bg-purple-800 text-white rounded">3</kbd> 選項3 ・ <kbd class="px-1.5 py-0.5 bg-purple-800 text-white rounded">4</kbd> 選項4
+              </span>
+            </div>
+          </div>
+
+          <!-- 賽前重點快覽（先複習再出發） -->
+          <div class="mt-5">
+            <div class="flex items-center justify-between mb-2.5">
+              <h3 class="text-sm font-black text-amber-300">📖 賽前 10 秒核心重點速覽（先複習再點火！）</h3>
+              <span class="text-[11px] text-indigo-200">切換上方範圍可預覽該課重點</span>
+            </div>
+            <div id="rocket-review-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+          </div>
+
+          <div class="mt-6 text-center">
+            <button type="button" onclick="launchRocketGame()" class="px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-400 to-amber-500 hover:from-amber-300 hover:to-orange-300 text-slate-950 font-black text-base sm:text-lg shadow-xl transition transform hover:scale-105">
+              🔥 複習完畢！點火發射火箭 ➔
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 步驟二：火箭遊戲進行舞台 -->
+      <div id="rocket-arena-view" class="hidden bg-slate-950 text-white rounded-3xl border-2 border-indigo-400/50 shadow-2xl overflow-hidden">
+        <!-- 頂部倒數計時器與控制列 -->
+        <div class="bg-slate-900 px-4 py-2.5 border-b border-slate-800 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-sm sm:text-base font-black text-amber-300">🚀 火箭衝刺賽</span>
+            <span id="rocket-mode-badge" class="px-2 py-0.5 rounded-full bg-indigo-900 text-indigo-200 text-[11px] font-bold">單人 vs AI</span>
+          </div>
+
+          <!-- 側邊/頂部 1 分鐘倒數計時器 -->
+          <div class="flex items-center gap-2 px-3.5 py-1 rounded-full bg-rose-950 border border-rose-500/60">
+            <span class="text-xs text-rose-200 font-bold">⏱️ 剩餘時間</span>
+            <span id="rocket-timer-display" class="text-base sm:text-lg font-black text-amber-300 font-mono">01:00</span>
+          </div>
+
+          <button type="button" onclick="exitRocketGame()" class="px-3 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 border border-slate-600">
+            結束返回
+          </button>
+        </div>
+
+        <!-- 遊戲主畫面容器（單人1畫面1火箭 / 雙人切半各自1火箭） -->
+        <div id="rocket-playfield" class="p-3 sm:p-5"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 火箭比賽結算彈窗 ==================== -->
+  <div id="rocket-result-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-slate-900 text-white border-2 border-amber-400 rounded-3xl max-w-md w-full p-6 text-center shadow-2xl space-y-4">
+      <div id="rocket-result-emoji" class="text-5xl">🏆</div>
+      <h3 id="rocket-result-title" class="text-2xl font-black text-amber-300 font-serif-tc">恭喜勝利！</h3>
+      <p id="rocket-result-desc" class="text-sm text-slate-200 leading-relaxed"></p>
+      <div class="flex items-center justify-center gap-3 pt-2">
+        <button type="button" onclick="closeRocketResultAndRestart()" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm shadow">
+          🔄 再比一場
+        </button>
+        <button type="button" onclick="closeRocketResultAndExit()" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm border border-slate-600">
+          返回設定
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JavaScript 完整資料庫與核心引擎 ==================== -->
+  <script>
+    // =========================================================================
+    // 一、翰林版 108 課綱國文七上完整十課資料庫 (對照翰林國中國文七上課本原文)
+    // =========================================================================
+    const LESSONS = [
+      {
+        id: 'L1',
+        number: '第一課',
+        title: '夏夜',
+        author: '楊喚（現代詩・童詩）',
+        isFullText: true,
+        readingTip: '閱讀時請留意：本詩第二節作者透過擬人法描繪了哪些對象，來營造夏夜的寧靜與生機。請將這些對象加以標註，並找出描繪這些對象的動詞。',
+        paragraphs: [
+          '蝴蝶和蜜蜂們帶著花朵的蜜糖回來了，\n羊隊和牛群告別了田野回家了，\n火紅的太陽也滾著火輪子回家了，\n當街燈亮起來向村莊道過晚安，\n夏天的夜就輕輕地來了。\n\n來了！來了！\n從山坡上輕輕地爬下來了。\n來了！來了！\n從椰子樹梢上輕輕地爬下來了。\n撒了滿天的珍珠和一枚又大又亮的銀幣。',
+          '美麗的夏夜呀！\n涼爽的夏夜呀！\n小雞和小鴨們關在欄裡睡了。\n聽完了老祖母的故事，\n小弟弟和小妹妹也闔上眼睛走向夢鄉了。\n（小妹妹夢見她變做蝴蝶在大花園裡忽東忽西地飛，\n小弟弟夢見他變做一條魚在藍色的大海裡游水。）\n睡了，都睡了！\n朦朧地，山巒靜靜地睡了！\n朦朧地，田野靜靜地睡了！\n只有窗外瓜架上的南瓜還醒著，\n伸長了藤蔓輕輕地往屋頂上爬。\n只有綠色的小河還醒著，\n低聲地歌唱著溜過彎彎的小橋。\n只有夜風還醒著，\n從竹林裡跑出來，\n跟著提燈的螢火蟲，\n在美麗的夏夜裡愉快地旅行。'
+        ],
+        annotations: [
+          { word: '① 梢', zhuyin: 'ㄕㄠ', meaning: '樹枝的末端。' },
+          { word: '② 撒', zhuyin: 'ㄙㄚˇ', meaning: '散布。' },
+          { word: '③ 珍珠', zhuyin: 'ㄓㄣ ㄓㄨ', meaning: '在此比喻星星。' },
+          { word: '④ 銀幣', zhuyin: 'ㄧㄣˊ ㄅㄧˋ', meaning: '在此比喻月亮。' },
+          { word: '⑤ 闔', zhuyin: 'ㄏㄜˊ', meaning: '閉合。' },
+          { word: '⑥ 朦朧', zhuyin: 'ㄇㄥˊ ㄌㄨㄥˊ', meaning: '模糊不清的樣子，此處形容月色昏暗。' },
+          { word: '⑦ 山巒', zhuyin: 'ㄕㄢ ㄌㄨㄢˊ', meaning: '連綿的山峰。巒，音ㄌㄨㄢˊ。' },
+          { word: '⑧ 藤蔓', zhuyin: 'ㄊㄥˊ ㄨㄢˋ', meaning: '指植物細長捲曲的莖。蔓，音ㄨㄢˋ。' }
+        ],
+        rhetoric: [
+          { type: '轉化（擬人）', quote: '「當街燈亮起來向村莊道過晚安」、「山巒靜靜地睡了」、「只有夜風還醒著，從竹林裡跑出來」', analysis: '將物比擬為人，使物「人性化」，具有人的動作、行為與情感，讓夏夜變得親切活潑。' },
+          { type: '譬喻（借喻）', quote: '「撒了滿天的珍珠和一枚又大又亮的銀幣」、「火紅的太陽也滾著火輪子回家了」', analysis: '以「珍珠」借喻星星、「銀幣」借喻月亮、「火輪子」借喻夕陽，呈現夏夜的富麗之美。' },
+          { type: '以動襯靜與類疊', quote: '「來了！來了！」、「睡了，都睡了！」及南瓜、小河、夜風、螢火蟲還醒著', analysis: '運用類疊使詩歌呈現輕快節奏感，並以動襯靜，為安詳夏夜增添蓬勃生命力。' }
+        ]
+      },
+      {
+        id: 'L2',
+        number: '第二課',
+        title: '無心的錯誤',
+        author: '劉墉（現代散文・書信體）',
+        isFullText: true,
+        readingTip: '作者以生活事例來說明無心所造成的錯誤，影響程度或輕或重，都會在生命中留下汙點，藉此要求孩子要有思辨力，凡事三思而後行。',
+        paragraphs: [
+          '一、有一個年輕的留美學生，在從佛羅里達到紐約的飛機上，笑嘻嘻地遞給空中小姐一張紙條，寫著：「我身上有炸彈，我要劫機。」\n空中小姐笑了笑，把紙條還給那個留學生，便離開了。幾分鐘之後又轉回來說：「把你剛才那個紙條再給我看看！」並取走了紙條。\n而當飛機降落時，地面已經有近百位荷槍實彈的警察，把飛機層層包圍。雖然那留學生大喊：「我只是開個小玩笑，當我遞紙條時，四周的人都朝著我笑，知道只是鬧著玩，他們可以作證！」但是他怎麼說都沒用。他被押上警車送審，並面臨十五年的徒刑。',
+          '二、我剛從臺北回到紐約，你的母親就告訴我這個報上才登過的新聞，並在說完之後，十分感慨地說：「這個年輕人多可憐哪！我相信如果坐在飛機上的是我們的兒子，他的朋友又慫恿他開這個玩笑，他也可能會做的！」\n對！這是最令人心悚的一句話，也是她講述那個新聞給我聽的原因。我們都知道年輕人常犯無心之錯，只是那錯誤又可能造成難以彌補的傷害。\n問題是，什麼是無心呢？酒醉駕車肇事的人是有心殺人嗎？偶爾試一次毒品，作為體驗生活方法的人是有心犯罪嗎？考試時受不住朋友請託而傳個紙條的是惡意犯規嗎？但是這些都沒有壞動機的行為，卻可能犯了殺人、吸毒、考試作弊的罪，它們有重有輕，但同樣在生命中留下汙點。',
+          '三、至於今天我為什麼要跟你說這一大篇，相信你早就心裡有數。因為我在後院整園子時，發現地上插了許多沖天炮的細竹條，才知道你居然趁父母不在的時候，請你的朋友肯尼來放炮。\n你明知在紐約放炮是違法的，也知道這種處處朽葉、天乾物燥的冬天容易失火，卻答應朋友用我們鄰接樹林的院子作掩護。可曾想想如果引起火災，不論是燒了自己、別人或是後面的森林，我們所要承受的損失與法律責任會有多大！',
+          '四、你必然記得幾年前，你經過一戶人家，兩個人正試著開門鎖。你過去看，他們對你說不知是不是鎖壞了，打不開，而你居然熱心地幫著他們開。\n你也必然記得有一回肯尼帶著具有殺傷力的弓箭，拉你去小公園練習，造成鄰人報警，一下子趕來三輛警車的事。\n前兩天，我居然看到你的朋友把幾可亂真的玩具槍留在我們的樹叢裡，又發現家裡的花盆被他們當靶子，打得像蜂巢一般。\n而對所有的事情，你給我的解釋都是：「他們沒有惡意，我也無心！」\n現下你應當知道，那無心卻可能有惡果。如果開鎖的人是賊，你就是共犯；若是肯尼的弓箭和朋友的氣槍傷了人，你也脫不開關係。今天你還小，如果當你長大之後，還不能慎交朋友，又不懂得審度自己的行為，只怕那無心，就會惹下天大的麻煩。',
+          '五、最後，讓我告訴你一個十年前的往事。就在我來美之前，突然接到以前一個學生的電話，我清楚地記得他驚惶的聲音，說一個朋友欠他錢不還，他明知對方是有錢而想賴，所以找朋友幫忙把欠錢的人抓住，逼他家裡還錢。他認為自己沒有錯，動機也只是想要回屬於他的錢。可是對方家人報警，他成了擄人勒贖的通緝犯。之後我沒再能跟他聯繫上，又很快地去了美國。但是十年來每當我看到沒有前科、家世良好的年輕人，因為一時糊塗而犯下大錯時，都會想起他，想到他剛念一半的大學，與暫時被斷送的前途。\n六、記住！年輕人，「無心」往往就是一種錯誤！'
+        ],
+        annotations: [
+          { word: '① 荷槍實彈', zhuyin: 'ㄏㄜˋ ㄑㄧㄤ ㄕˊ ㄉㄢˋ', meaning: '拿著已裝填子彈的槍枝。形容高度警戒的狀況。荷，音ㄏㄜˋ，扛著。' },
+          { word: '② 慫恿', zhuyin: 'ㄙㄨㄥˇ ㄩㄥˇ', meaning: '從旁鼓動。慫，音ㄙㄨㄥˇ；恿，音ㄩㄥˇ。' },
+          { word: '③ 心悚', zhuyin: 'ㄒㄧㄣ ㄙㄨㄥˇ', meaning: '心生恐懼。悚，音ㄙㄨㄥˇ。' },
+          { word: '④ 彌補', zhuyin: 'ㄇㄧˊ ㄅㄨˇ', meaning: '補償。彌，音ㄇㄧˊ。' },
+          { word: '⑤ 肇事', zhuyin: 'ㄓㄠˋ ㄕˋ', meaning: '闖禍。肇，音ㄓㄠˋ，引起。' },
+          { word: '⑥ 朽', zhuyin: 'ㄒㄧㄡˇ', meaning: '腐爛、敗壞。' },
+          { word: '⑦ 幾', zhuyin: 'ㄐㄧ', meaning: '相近、相去不遠（幾可亂真）。' },
+          { word: '⑧ 靶子', zhuyin: 'ㄅㄚˇ ˙ㄗ', meaning: '射擊的目標。靶，音ㄅㄚˇ。' },
+          { word: '⑨ 審度', zhuyin: 'ㄕㄣˇ ㄉㄨㄛˋ', meaning: '仔細考量。度，音ㄉㄨㄛˋ。' },
+          { word: '⑩ 通緝犯', zhuyin: 'ㄊㄨㄥ ㄑㄧˋ ㄈㄢˋ', meaning: '被法院通令捉拿的人犯。緝，音ㄑㄧˋ。' }
+        ],
+        rhetoric: [
+          { type: '設問（反問）', quote: '「問題是，什麼是無心呢？酒醉駕車肇事的人是有心殺人嗎？偶爾試一次毒品，作為體驗生活方法的人是有心犯罪嗎？考試時受不住朋友請託而傳個紙條的是惡意犯規嗎？」', analysis: '連用問句而未明說定義，激發讀者深思「沒有壞動機」仍可能犯下大錯。' },
+          { type: '明喻（譬喻）', quote: '「又發現家裡的花盆被他們當靶子，打得像蜂巢一般。」', analysis: '以「蜂巢」比喻花盆被玩具槍打得千瘡百孔的模樣，生動具體。' },
+          { type: '呼告與映襯', quote: '「記住！年輕人，『無心』往往就是一種錯誤！」、「那無心卻可能有惡果。」', analysis: '「無心」與「惡果」形成強烈對比，文末用呼告語氣叮嚀年輕人凡事三思而後行。' }
+        ]
+      },
+      {
+        id: 'L3',
+        number: '第三課',
+        title: '母親的教誨',
+        author: '胡適（現代散文・自傳）',
+        isFullText: true,
+        readingTip: '本文節選自《四十自述》，作者透過具體平實的描述，刻畫出母親「慈母兼任嚴父」的形象與教子的苦心，流露深刻的孺慕之情。',
+        paragraphs: [
+          '一、每天，天剛亮時，我母親便把我喊醒，叫我披衣坐起。我從不知道她醒來坐了多久了。她看我清醒了，便對我說昨天我做錯了什麼事，說錯了什麼話，要我認錯，要我用功讀書。有時候，她對我說父親的種種好處。她說：「你總要踏上你老子的腳步，我一生只曉得這一個完全的人，你要學他，不要跌他的股。」她說到傷心處，往往掉下淚來。到天大明時，她才把我的衣服穿好，催我去上早學。學堂門上的鎖匙放在先生家裡，我先到學堂門口一望，便跑到先生家裡去敲門。先生家裡有人把鎖匙從門縫裡遞出來，我拿了跑回去，開了門，坐下念生書。十天之中，總有八、九天是我第一個去開學堂門的。等到先生來了，我背了生書，才回家吃早飯。',
+          '二、我母親管束我最嚴。她是慈母兼任嚴父。但她從來不在別人面前罵我一句，打我一下。我做錯了事，她只對我一望，我看見了她的嚴厲眼光，便嚇住了。犯的事小，她等到第二天早晨我睡醒時才教訓我。犯的事大，她等到晚上人靜時，關了房門，先責備我，然後行罰，或罰跪，或擰我的肉。無論怎樣重罰，總不許我哭出聲音來。她教訓兒子，不是借此出氣叫別人聽的。',
+          '三、有一個初秋的傍晚，我吃了晚飯，在門口玩，身上只穿著一件單背心。這時候，我母親的妹子玉英姨母在我家住，她怕我冷了，拿了一件小衫出來叫我穿上。我不肯穿，她說：「穿上吧！涼了。」我隨口回答：「娘（涼）什麼！老子都不老子呀。」我剛說了這句話，一抬頭，看見母親從家裡走出，我趕快把小衫穿上。但她已聽見這句輕薄的話了。晚上人靜後，她罰我跪下，重重地責罰了一頓。她說：「你沒有老子，是多麼得意的事！好用來說嘴！」她氣得坐著發抖，也不許我上床上睡。我跪著哭，用手擦眼淚，不知擦進了什麼黴菌，後來足足害了一年多的眼翳病，醫來醫去，總醫不好。我母親心裡又悔又急，聽說眼翳可以用舌頭舔去，有一夜她把我叫醒，真用舌頭舔我的病眼。這是我的嚴師，我的慈母。',
+          '四、我在我母親的教訓之下住了九年，受了極大極深的影響。我十四歲（其實只有十二歲零兩三個月）便離開她了。在這廣漠的人海裡，獨自混了二十多年，沒有一個人管束過我。如果我學得了一絲一毫的好脾氣，如果我學得了一點點待人接物的和氣，如果我能寬恕人，體諒人——我都得感謝我的慈母。'
+        ],
+        annotations: [
+          { word: '① 教誨', zhuyin: 'ㄐㄧㄠˋ ㄏㄨㄟˋ', meaning: '教導。誨，音ㄏㄨㄟˋ。' },
+          { word: '② 老子', zhuyin: 'ㄌㄠˇ ˙ㄗ', meaning: '指父親。' },
+          { word: '③ 腳步', zhuyin: 'ㄐㄧㄠˇ ㄅㄨˋ', meaning: '指前人所留下，可以作為後世模範的言行事蹟。' },
+          { word: '④ 完全', zhuyin: 'ㄨㄢˊ ㄑㄩㄢˊ', meaning: '完整。此指德行完美。' },
+          { word: '⑤ 跌他的股', zhuyin: 'ㄉㄧㄝˊ ㄊㄚ ˙ㄉㄜ ㄍㄨˇ', meaning: '方言，指讓父親丟臉。股，大腿。' },
+          { word: '⑥ 生書', zhuyin: 'ㄕㄥ ㄕㄨ', meaning: '指沒有讀過的課文。' },
+          { word: '⑦ 擰', zhuyin: 'ㄋㄧㄥˇ', meaning: '用手指夾住皮肉旋轉扭動。' },
+          { word: '⑧ 輕薄', zhuyin: 'ㄑㄧㄥ ㄅㄛˊ', meaning: '言語舉止輕率浮薄、不莊重。' },
+          { word: '⑨ 說嘴', zhuyin: 'ㄕㄨㄛ ㄗㄨㄟˇ', meaning: '誇口、吹牛。' },
+          { word: '⑩ 眼翳病', zhuyin: 'ㄧㄢˇ ㄧˋ ㄅㄧㄥˋ', meaning: '眼角膜病變留下的白斑，會遮蔽視線。翳，音ㄧˋ。' },
+          { word: '⑪ 廣漠', zhuyin: 'ㄍㄨㄤˇ ㄇㄛˋ', meaning: '廣大無邊的沙漠，比喻冷漠無情的人海。' }
+        ],
+        rhetoric: [
+          { type: '諧音雙關', quote: '「娘（涼）什麼！老子都不老子呀。」', analysis: '利用「涼」與「娘」同音雙關，表面嫌穿衣太涼，實則頂撞姨母「當什麼娘」，因而遭到母親重罰。' },
+          { type: '映襯（對比）', quote: '白天在外人面前「從來不在別人面前罵我一句，打我一下」與晚上人靜時「關了房門，先責備我，然後行罰」', analysis: '表現母親恩威並濟、維護孩子自尊心的教養智慧。' },
+          { type: '排比', quote: '「如果我學得了一絲一毫的好脾氣，如果我學得了一點點待人接物的和氣，如果我能寬恕人，體諒人——我都得感謝我的慈母。」', analysis: '三個「如果我……」句式層層遞進，將良好品格全歸功於母親的教誨。' }
+        ]
+      },
+      {
+        id: 'L4',
+        number: '第四課',
+        title: '論語選',
+        author: '孔子弟子及再傳弟子（語錄體經典）',
+        isFullText: true,
+        readingTip: '《論語》記錄孔子與弟子的應答言行。本課三則分別闡明「孝道貴在敬愛」、「為學貴在持之以恆」與「每日自我省察的修身工夫」。',
+        paragraphs: [
+          '【一、子游問孝〈為政篇〉】\n原文：子游問孝。子曰：「今之孝者，是謂能養。至於犬馬，皆能有養；不敬，何以別乎？」\n語譯：子游向孔子請教孝道。孔子說：「現在一般人所認為的孝，只不過是指能夠供養父母罷了。其實就連狗和馬，也都能得到人們的飼養；如果對父母沒有敬愛之心，那麼供養父母和飼養犬馬又有什麼分別呢？」',
+          '【二、譬如為山〈子罕篇〉】\n原文：子曰：「譬如為山，未成一簣，止，吾止也！譬如平地，雖覆一簣，進，吾往也！」\n語譯：孔子說：「求學或做事好比堆土成山，只差最後一筐土就完成了，如果這時停下來，那是我自己停止的！又好比填平窪地，雖然才倒下第一筐土，只要繼續前進，那也是我自己決心前進的！」',
+          '【三、曾子三省〈學而篇〉】\n原文：曾子曰：「吾日三省吾身：為人謀而不忠乎？與朋友交而不信乎？傳不習乎？」\n語譯：曾子說：「我每天多次反省自己：替人謀劃事情是不是竭盡心力呢？和朋友交往是不是誠實守信呢？老師傳授的學業是不是溫習熟練了呢？」'
+        ],
+        annotations: [
+          { word: '① 養', zhuyin: 'ㄧㄤˋ', meaning: '供養、奉養。音ㄧㄤˋ（動詞，晚輩奉養長輩）；「皆能有養」亦作奉養解。' },
+          { word: '② 不敬何以別乎', zhuyin: 'ㄅㄨˊ ㄐㄧㄥˋ ㄏㄜˊ ㄧˇ ㄅㄧㄝˊ ㄏㄨ', meaning: '如果不存敬愛之心，拿什麼來區別（奉養父母與飼養犬馬）呢？' },
+          { word: '③ 為山', zhuyin: 'ㄨㄟˊ ㄕㄢ', meaning: '堆土成山。為，建造、堆砌。' },
+          { word: '④ 簣', zhuyin: 'ㄎㄨㄟˋ', meaning: '盛土的竹筐。' },
+          { word: '⑤ 平地', zhuyin: 'ㄆㄧㄥˊ ㄉㄧˋ', meaning: '填平低窪的土地。平，動詞，填平。' },
+          { word: '⑥ 覆', zhuyin: 'ㄈㄨˋ', meaning: '傾倒。' },
+          { word: '⑦ 三省', zhuyin: 'ㄙㄢ ㄒㄧㄥˇ', meaning: '多次反省。三，虛數，表示多次；省，音ㄒㄧㄥˇ，自我檢討。' },
+          { word: '⑧ 為人謀', zhuyin: 'ㄨㄟˋ ㄖㄣˊ ㄇㄡˊ', meaning: '替別人謀劃事情。為，音ㄨㄟˋ，替、幫。' },
+          { word: '⑨ 信', zhuyin: 'ㄒㄧㄣˋ', meaning: '誠實、守信用。' },
+          { word: '⑩ 傳不習乎', zhuyin: 'ㄔㄨㄢˊ ㄅㄨˋ ㄒㄧˊ ㄏㄨ', meaning: '老師傳授的學業是否溫習過了呢？傳，音ㄔㄨㄢˊ，指老師傳授的學問。' },
+          { word: '📌 成語延伸：功虧一簣', zhuyin: 'ㄍㄨㄥ ㄎㄨㄟ ㄧˊ ㄎㄨㄟˋ', meaning: '出自〈子罕篇〉「未成一簣」，比喻事情只差最後一點努力而未能成功，十分可惜。' }
+        ],
+        rhetoric: [
+          { type: '設問（激問）', quote: '「不敬，何以別乎？」', analysis: '答案就在問題反面（若無敬心，便與飼養犬馬無別），語氣強烈，點出孝的真諦在於「敬」。' },
+          { type: '譬喻與映襯', quote: '「譬如為山，未成一簣，止，吾止也！譬如平地，雖覆一簣，進，吾往也！」', analysis: '以「堆山半途而廢」對比「平地起步前進」，強調成敗完全取決於自己的堅持。' }
+        ]
+      },
+      {
+        id: 'L5',
+        number: '第五課',
+        title: '背影',
+        author: '朱自清（現代散文・紀實回憶）',
+        isFullText: true,
+        readingTip: '全文以「背影」為情感焦點，透過父親在浦口車站攀爬月台買橘子的白描動作，抒寫含蓄深沉的父子之情。',
+        paragraphs: [
+          '一、我與父親不相見已二年餘了，我最不能忘記的是他的背影。那年冬天，祖母死了，父親的差使也交卸了，正是禍不單行的日子，我從北京到徐州，打算跟著父親奔喪回家。到徐州見著父親，看見滿院狼藉的東西，又想起祖母，不禁簌簌地流下眼淚。父親說：「事已如此，不必難過，好在天無絕人之路！」',
+          '二、回家變賣典質，父親還了虧空；又借錢辦了喪事。這些日子，家中光景很是慘澹，一半為了喪事，一半為了父親賦閒。喪事完畢，父親要到南京謀事，我也要回北京念書，我們便同行。',
+          '三、到南京時，有朋友約去遊逛，勾留了一日；第二日上午便須渡江到浦口，下午上車北去。父親因為事忙，本已說定不送我，叫旅館裡一個熟識的茶房陪我同去。他再三囑咐茶房，甚是仔細。但他終於不放心，怕茶房不妥帖；頗躊躇了一會。其實我那年已二十歲，北京已來往過兩三次，是沒有什麼要緊的了。他躊躇了一會，終於決定還是自己送我去。我兩三回勸他不必去；他只說：「不要緊，他們去不好！」',
+          '四、我們過了江，進了車站。我買票，他忙著照看行李。行李太多了，得向腳夫行些小費，才可過去。他便又忙著和他們講價錢。我那時真是聰明過分，總覺他說話不大漂亮，非自己插嘴不可。但他終於講定了價錢；就送我上車。他給我揀定了靠車門的一張椅子；我將他給我做的紫毛大衣鋪好座位。他囑我路上小心，夜裡警醒些，不要受涼。又囑託茶房好好照應我。我心裡暗笑他的迂；他們只認得錢，託他們直是白託！而且我這樣大年紀的人，難道還不能料理自己麼？唉，我現在想想，那時真是太聰明了！',
+          '五、我說道：「爸爸，你走吧。」他望車外看了看，說：「我買幾個橘子去。你就在此地，不要走動。」我看那邊月台的柵欄外有幾個賣東西的等著顧客。走到那邊月台，須穿過鐵道，須跳下去又爬上去。父親是一個胖子，走過去自然要費事些。我本來要去的，他不肯，只好讓他去。我看見他戴著黑布小帽，穿著黑布大馬褂，深青布棉袍，蹣跚地走到鐵道邊，慢慢探身下去，尚不大難。可是他穿過鐵道，要爬上那邊月台，就不容易了。他用兩手攀著上面，兩腳再向上縮；他肥胖的身子向左微傾，顯出努力的樣子。這時我看見他的背影，我的淚很快地流下來了。我趕緊拭乾了淚，怕他看見，也怕別人看見。我再向外看時，他已抱了朱紅的橘子望回走了。過鐵道時，他先將橘子散放在地上，自己慢慢爬下，再抱起橘子走。到這邊時，我趕緊去攙他。他和我走到車上，將橘子一股腦兒放在我的皮大衣上。於是撲撲衣上的泥土，心裡很輕鬆似的，過一會說：「我走了；到那邊來信！」我望著他走出去。他走了幾步，回過頭看見我，說：「進去吧，裡邊沒人。」等他的背影混入來來往往的人裡，再找不著了，我便進來坐下，我的眼淚又來了。',
+          '六、近幾年來，父親和我都是東奔西走，家中光景是一日不如一日。他少年出外謀生，獨立支持，做了許多大事。那知老境卻如此頹唐！他觸目傷懷，自然情不能自已。情鬱於中，自然要發之於外；家庭瑣屑便往往觸他之怒。他待我漸漸不同往日。但最近兩年的不見，他終於忘卻我的不好，只是惦記著我，惦記著我的兒子。我北來後，他寫了一信給我，信中說道：「我身體平安，惟膀子疼痛厲害，舉箸提筆，諸多不便，大約大去之期不遠矣。」我讀到此處，在晶瑩的淚光中，又看見那肥胖的，青布棉袍，黑布馬褂的背影。唉！我不知何時再能與他相見！'
+        ],
+        annotations: [
+          { word: '① 交卸', zhuyin: 'ㄐㄧㄠ ㄒㄧㄝˋ', meaning: '官吏卸除職務，把職責移交給繼任者。' },
+          { word: '② 狼藉', zhuyin: 'ㄌㄤˊ ㄐㄧˊ', meaning: '散亂不堪的樣子。藉，音ㄐㄧˊ。' },
+          { word: '③ 簌簌', zhuyin: 'ㄙㄨˋ ㄙㄨˋ', meaning: '眼淚紛紛落下的樣子。' },
+          { word: '④ 變賣典質', zhuyin: 'ㄅㄧㄢˋ ㄇㄞˋ ㄉㄧㄢˇ ㄓˋ', meaning: '賣掉或抵押家中財物以換取金錢。典質，抵押。' },
+          { word: '⑤ 賦閒', zhuyin: 'ㄈㄨˋ ㄒㄧㄢˊ', meaning: '失業在家閒居。' },
+          { word: '⑥ 勾留', zhuyin: 'ㄍㄡ ㄌㄧㄡˊ', meaning: '逗留、停留。' },
+          { word: '⑦ 躊躇', zhuyin: 'ㄔㄡˊ ㄔㄨˊ', meaning: '猶豫不決的樣子。' },
+          { word: '⑧ 迂', zhuyin: 'ㄩ', meaning: '言行拘泥不合時宜。' },
+          { word: '⑨ 蹣跚', zhuyin: 'ㄆㄢˊ ㄕㄢ', meaning: '腿腳不靈便，走路搖擺緩慢的樣子。' },
+          { word: '⑩ 拭乾', zhuyin: 'ㄕˋ ㄍㄢ', meaning: '擦乾。拭，音ㄕˋ。' },
+          { word: '⑪ 頹唐', zhuyin: 'ㄊㄨㄟˊ ㄊㄤˊ', meaning: '精神萎靡不振、衰頹的樣子。' },
+          { word: '⑫ 情鬱於中', zhuyin: 'ㄑㄧㄥˊ ㄩˋ ㄩˊ ㄓㄨㄥ', meaning: '悲傷鬱悶的情緒積聚在心裡。' },
+          { word: '⑬ 大去之期', zhuyin: 'ㄉㄚˋ ㄑㄩˋ ㄓ ㄑㄧˊ', meaning: '指去世的日子。大去，去世的婉辭。' }
+        ],
+        rhetoric: [
+          { type: '白描法', quote: '「他用兩手攀著上面，兩腳再向上縮；他肥胖的身子向左微傾，顯出努力的樣子。」', analysis: '不加任何華麗詞藻，純粹用精準動詞白描父親爬月台的吃力身影，最能打動人心。' },
+          { type: '倒反（反語）', quote: '「我那時真是聰明過分」、「唉，我現在想想，那時真是太聰明了！」', analysis: '表面說自己「太聰明」，實則自責當時年少無知、不體諒父親的苦心。' },
+          { type: '首尾呼應與示現', quote: '開頭「我最不能忘記的是他的背影」與結尾「在晶瑩的淚光中，又看見那肥胖的……背影」', analysis: '首尾緊扣「背影」，末段在淚光中浮現當年影像，餘韻深長。' }
+        ]
+      },
+      {
+        id: 'L6',
+        number: '第六課',
+        title: '心囚',
+        author: '杏林子（劉俠・現代散文）',
+        isFullText: true,
+        readingTip: '作者以己身為例，透過「身體受病痛禁錮」與「心靈自由自在」的強烈對比，闡述正向思考的人生態度。',
+        paragraphs: [
+          '一、在許多人眼裡，我看來多麼像是一個囚犯，一個被病禁錮在床的犯人。',
+          '二、是的，自從小學六年級時，我被一種叫做「類風溼關節炎」的怪病纏身之後，就逐漸失去活動的自由。年復一年，我全身的關節都受到病魔的「轄制」，有如戴上一道道無形的鐐銬。',
+          '三、腿不能行，肩不能舉，手不能彎，頭也不能自由轉動。甚至，我連吃一口心愛的牛肉乾的權利也被剝奪了，因為咬不動。',
+          '四、二十多年來，生活的天地僅限於六席大的斗室之中，屋外春去秋來，花開花謝，似乎都與我無干。就像一個被判無期徒刑的犯人，不知何年何月才能重見「天日」。',
+          '五、想像中，這樣的「犯人」一定是蒼白憔悴、鬱鬱寡歡的吧！剛剛相反，因為我了解真正能夠囚住我的，不是身體上的疾病，而是心理上失望、悲觀、頹喪、憤怒、憂慮，築成了一面看不見的網，隨時準備將我陷在中間。一個人只要能突破心靈的枷鎖，這個世界就再也沒有什麼能困住他的了。如今，我活得無憂無慮，也自由自在。而世上多的是身體健康，卻心理不健全的人；多的是表面歡樂，卻心中痛苦的人；多的是行動自如，卻找不到一條正確人生方向的人。',
+          '六、有些人看似生活得繁華熱鬧，卻往往是天底下最寂寞的人，因為他們把自己的心封閉了。',
+          '七、還有那些沉溺在罪惡中無法自拔，迷戀在情慾中無法脫身，以及為名利權勢所左右迷失了自己的人，他們看似自由，卻心陷囹圄。比起我，到底誰更像是囚犯呢？'
+        ],
+        annotations: [
+          { word: '① 禁錮', zhuyin: 'ㄐㄧㄣˋ ㄍㄨˋ', meaning: '囚禁、監禁。錮，音ㄍㄨˋ。' },
+          { word: '② 轄制', zhuyin: 'ㄒㄧㄚˊ ㄓˋ', meaning: '管轄限制。轄，音ㄒㄧㄚˊ。' },
+          { word: '③ 鐐銬', zhuyin: 'ㄌㄧㄠˋ ㄎㄠˋ', meaning: '刑具，比喻為束縛。鐐，音ㄌㄧㄠˋ；銬，音ㄎㄠˋ。' },
+          { word: '④ 席', zhuyin: 'ㄒㄧˊ', meaning: '量詞。日式房間的大小用「席」來表示，一席的長、寬各為一百八十公分與九十公分。' },
+          { word: '⑤ 斗室', zhuyin: 'ㄉㄡˇ ㄕˋ', meaning: '狹小的房間。' },
+          { word: '⑥ 無干', zhuyin: 'ㄨˊ ㄍㄢ', meaning: '沒有關係。干，關聯。' },
+          { word: '⑦ 憔悴', zhuyin: 'ㄑㄧㄠˊ ㄘㄨㄟˋ', meaning: '面色黃瘦，沒有精神的樣子。' },
+          { word: '⑧ 鬱鬱寡歡', zhuyin: 'ㄩˋ ㄩˋ ㄍㄨㄚˇ ㄏㄨㄢ', meaning: '悶悶不樂。鬱，音ㄩˋ。寡，少。' },
+          { word: '⑨ 頹喪', zhuyin: 'ㄊㄨㄟˊ ㄙㄤˋ', meaning: '情緒消沉低落。' },
+          { word: '⑩ 枷鎖', zhuyin: 'ㄐㄧㄚ ㄙㄨㄛˇ', meaning: '刑具，比喻為束縛。枷，音ㄐㄧㄚ。' },
+          { word: '⑪ 沉溺', zhuyin: 'ㄔㄣˊ ㄋㄧˋ', meaning: '指陷於不好的嗜好或境地中。溺，音ㄋㄧˋ。' },
+          { word: '⑫ 左右', zhuyin: 'ㄗㄨㄛˇ ㄧㄡˋ', meaning: '影響、控制。' },
+          { word: '⑬ 囹圄', zhuyin: 'ㄌㄧㄥˊ ㄩˇ', meaning: '牢獄。' }
+        ],
+        rhetoric: [
+          { type: '明喻（譬喻）', quote: '「我全身的關節都受到病魔的『轄制』，有如戴上一道道無形的鐐銬。」', analysis: '以「無形的鐐銬」比喻關節炎帶來的僵硬與行動限制，貼合篇名「心囚」意象。' },
+          { type: '排比與層遞', quote: '「腿不能行，肩不能舉，手不能彎，頭也不能自由轉動。」', analysis: '四句結構相似的短句排比，寫出病痛從下肢蔓延到全身的沉重束縛。' },
+          { type: '映襯與激問', quote: '「他們看似自由，卻心陷囹圄。比起我，到底誰更像是囚犯呢？」', analysis: '以「身囚心自由」對比「身自由心囚」，結尾用激問收束全文，發人深省。' }
+        ]
+      },
+      {
+        id: 'L7',
+        number: '第七課',
+        title: '兒時記趣',
+        author: '沈復（文言筆記散文・選自《浮生六記》）',
+        isFullText: true,
+        readingTip: '作者追憶兒時運用細膩觀察與豐富想像所得的「物外之趣」，將蚊子想像成群鶴、把土牆草叢當作山林野獸，充滿純真童趣。',
+        paragraphs: [
+          '【第一段】\n原文：余憶童稚時，能張目對日，明察秋毫。見藐小微物，必細察其紋理，故時有物外之趣。\n語譯：我回想年幼的時候，能夠張大眼睛直視太陽，連秋天鳥獸新長的細毛都能看得清清楚楚。看見細小的東西，一定仔細觀察它的花紋脈絡，所以常常能享受到事物本身以外的樂趣。',
+          '【第二段】\n原文：夏蚊成雷，私擬作群鶴舞空，心之所向，則或千或百，果然鶴也；昂首觀之，項為之強。又留蚊於素帳中，徐噴以煙，使之沖煙飛鳴，作青雲白鶴觀，果如鶴唳雲端，怡然稱快。\n語譯：夏天成群的蚊子嗡嗡叫得像打雷一樣，我私下把它們比擬成一群白鶴在空中飛舞，心裡這麼一想，那成千上百的蚊子，果然就變成了白鶴；我抬起頭專注地看著，脖子都因此僵硬了。我又把蚊子留在白色的蚊帳裡，慢慢地用煙噴牠們，讓牠們衝著煙霧一邊飛一邊叫，當作「青雲白鶴」的奇景來欣賞，果然就像白鶴在雲端高聲鳴叫一樣，讓我高興得連連叫好。',
+          '【第三段】\n原文：又常於土牆凹凸處，花臺小草叢雜處，蹲其身，使與臺齊；定神細視，以叢草為林，以蟲蟻為獸，以土礫凸者為丘，凹者為壑，神遊其中，怡然自得。\n語譯：我又常常在土牆高低不平的地方，以及花臺旁小草雜生的地方，蹲下身子，使自己的眼睛和花臺一樣高；凝神仔細觀察，把叢生的小草當作樹林，把昆蟲螞蟻當作野獸，把凸出來的土塊瓦礫當作山丘，凹下去的地方當作山谷，精神彷彿在這個自然境界中遨遊，感到非常愉快滿足。',
+          '【第四段】\n原文：一日，見二蟲鬥草間，觀之，興正濃，忽有龐然大物，拔山倒樹而來，蓋一癩蝦蟆也，舌一吐而二蟲盡為所吞。余年幼，方出神，不覺呀然驚恐。神定，捉蝦蟆，鞭數十，驅之別院。\n語譯：有一天，我看見兩隻小蟲在草叢間打架，正看得興致濃厚時，忽然有一個體積龐大的怪物，像拔起大山、推倒大樹般地闖過來，原來是一隻癩蝦蟆，牠舌頭一伸，兩隻小蟲全被牠吞進肚子裡了。當時我年紀小，正看得入神，不禁「呀」的一聲驚叫起來，十分驚恐。等心神安定下來，我捉住那隻癩蝦蟆，用細枝抽打了幾十下，把牠趕到別的院子去。'
+        ],
+        annotations: [
+          { word: '① 明察秋毫', zhuyin: 'ㄇㄧㄥˊ ㄔㄚˊ ㄑㄧㄡ ㄏㄠˊ', meaning: '形容眼力極好，連極細小的事物都能看得一清二楚。秋毫，秋天鳥獸新長的細毛。' },
+          { word: '② 藐小', zhuyin: 'ㄇㄧㄠˇ ㄒㄧㄠˇ', meaning: '微小、細小。藐，音ㄇㄧㄠˇ。' },
+          { word: '③ 物外之趣', zhuyin: 'ㄨˋ ㄨㄞˋ ㄓ ㄑㄩˋ', meaning: '超出事物本身以外的樂趣（透過想像力獲得的樂趣）。' },
+          { word: '④ 私擬作', zhuyin: 'ㄙ ㄋㄧˇ ㄗㄨㄛˋ', meaning: '私下比擬當作。擬，比擬。' },
+          { word: '⑤ 項為之強', zhuyin: 'ㄒㄧㄤˋ ㄨㄟˋ ㄓ ㄐㄧㄤ', meaning: '脖子因此僵硬。項，頸部；強，音ㄐㄧㄤ，通「僵」，僵硬。' },
+          { word: '⑥ 素帳', zhuyin: 'ㄙㄨˋ ㄓㄤˋ', meaning: '白色的蚊帳。素，白色的。' },
+          { word: '⑦ 徐噴以煙', zhuyin: 'ㄒㄩˊ ㄆㄣ ㄧˇ ㄧㄢ', meaning: '慢慢地用煙噴牠們。徐，慢慢地。' },
+          { word: '⑧ 鶴唳雲端', zhuyin: 'ㄏㄜˋ ㄌㄧˋ ㄩㄣˊ ㄉㄨㄢ', meaning: '白鶴在雲端高聲鳴叫。唳，音ㄌㄧˋ，鳥類高聲鳴叫。' },
+          { word: '⑨ 怡然稱快', zhuyin: 'ㄧˊ ㄖㄢˊ ㄔㄥ ㄎㄨㄞˋ', meaning: '高興得連連叫好。怡然，喜悅的樣子。' },
+          { word: '⑩ 土礫', zhuyin: 'ㄊㄨˇ ㄌㄧˋ', meaning: '土塊和小石子。礫，音ㄌㄧˋ。' },
+          { word: '⑪ 壑', zhuyin: 'ㄏㄨㄛˋ', meaning: '山谷、深溝。音ㄏㄨㄛˋ。' },
+          { word: '⑫ 龐然大物', zhuyin: 'ㄆㄤˊ ㄖㄢˊ ㄉㄚˋ ㄨˋ', meaning: '體積龐大的東西（文中指癩蝦蟆）。' },
+          { word: '⑬ 拔山倒樹', zhuyin: 'ㄅㄚˊ ㄕㄢ ㄉㄠˇ ㄕㄨˋ', meaning: '形容氣勢極大（實指癩蝦蟆撞倒小草與土塊）。' },
+          { word: '⑭ 蓋', zhuyin: 'ㄍㄞˋ', meaning: '承接上文解釋原因，相當於「原來是」。' },
+          { word: '⑮ 呀然', zhuyin: 'ㄒㄧㄚ ㄖㄢˊ', meaning: '驚奇叫出聲的樣子。呀，音ㄒㄧㄚ，張口驚呼。' }
+        ],
+        rhetoric: [
+          { type: '誇飾', quote: '「夏蚊成雷」、「忽有龐然大物，拔山倒樹而來」', analysis: '將蚊鳴誇大成雷聲、把癩蝦蟆撞倒小草誇飾為「拔山倒樹」，充滿孩童視角的趣味。' },
+          { type: '排比與譬喻', quote: '「以叢草為林，以蟲蟻為獸，以土礫凸者為丘，凹者為壑」', analysis: '連續四個「以……為……」排比，生動呈現孩童將微觀世界轉化為壯闊山水的想像力。' }
+        ]
+      },
+      {
+        id: 'L8',
+        number: '第八課',
+        title: '朋友相交',
+        author: '琹涵（現代散文・議論文）',
+        isFullText: true,
+        readingTip: '閱讀時請留意：君子與小人交友的差異，以及作者傾心交往的朋友類型（「友直、友諒、友多聞」）。',
+        paragraphs: [
+          '一、人人都有朋友，古今以來，和友誼有關的詩作很多，我喜歡李白的〈黃鶴樓送孟浩然之廣陵〉：\n故人西辭黃鶴樓，煙花三月下揚州。\n孤帆遠影碧山盡，唯見長江天際流。\n這是一首送別的詩，別離傷懷，更可以看出詩人的依依不捨和殷殷寄語的深情。詩裡說的是：老朋友告別了位在西方的黃鶴樓，就在春天百花盛開，一片如煙似霧的三月，順流而下，將東行到揚州。遠望那艘孤船的帆影漸行漸遠，終於隱沒在青山之間，這時，只見長江的水滔滔不盡地向天邊流去……讀來，多麼讓人感動。真摯的情誼也有如長江之水，浩浩蕩蕩，沒有止盡。',
+          '二、你怎麼來看待朋友的呢？朋友相交，貴在誠信。',
+          '三、在漫長的一生裡，各個階段，我們都會有朋友。有的只是點頭之交，平淡而疏離；有的可以相伴一程，留下許多美麗的回憶；有的是同好，有的甚且可以憂戚與共，莫逆於心。後者已不僅是好友，而是知己了。有道是：「相交滿天下，知心有幾人？」得一知己，此生可以無憾。',
+          '四、許多人都懷念學生時代結交的友人，認為不涉及利害，更為清純可喜。雖有幾分真實，卻也不是定論。問題在人的本質，如果這個人好，那麼在哪個時期認識，也都是好的。',
+          '五、讀書時生活單純，可嘆人是會變的。多年不見，當年的好友也可能成了一個你全然不了解的人。有的人很開心地和故友重逢，然而時空遙隔，雙方的際遇懸殊，有的情誼可以歷久而彌新，有的卻遭到設計陷害，相距何以道里計？',
+          '六、俗話說：「君子之交淡如水。」唯其沒有雜質，更見清純雋永，方能長長久久。若心中有所求，即使近在咫尺，也有若千里之遙了。君子坦蕩磊落，講究誠信，不逾規矩，其言行舉止，有若日月之蝕，人人得而見之。小人則綢繆甜蜜，遮掩偽飾，一心只求目的的達成，無所不用其極，誠信俱可拋。',
+          '七、和朋友來往，我喜歡簡單，談得來便多談，談不來則緘默。至於像「友直、友諒、友多聞」，則更傾心以交，願能潛移默化。其實朋友相交，也是緣分。但願今生能多結好緣，彼此以誠信交往，共此有情天地。'
+        ],
+        annotations: [
+          { word: '① 憂戚與共', zhuyin: 'ㄧㄡ ㄑㄧ ㄩˇ ㄍㄨㄥˋ', meaning: '一起承受憂愁、哀傷。戚，音ㄑㄧ，憂傷。' },
+          { word: '② 莫逆於心', zhuyin: 'ㄇㄛˋ ㄋㄧˋ ㄩˊ ㄒㄧㄣ', meaning: '彼此心意契合，交誼深厚。莫逆，沒有違逆牴觸。' },
+          { word: '③ 歷久而彌新', zhuyin: 'ㄌㄧˋ ㄐㄧㄡˇ ㄦˊ ㄇㄧˊ ㄒㄧㄣ', meaning: '經歷長久的時間，不但沒有陳舊衰敗，反而更新更好。彌，更加。' },
+          { word: '④ 相距何以道里計', zhuyin: 'ㄒㄧㄤ ㄐㄩˋ ㄏㄜˊ ㄧˇ ㄉㄠˋ ㄌㄧˇ ㄐㄧˋ', meaning: '兩者之間的距離，怎麼可以用道路的里程來計算？表示兩者的差距非常大。' },
+          { word: '⑤ 雋永', zhuyin: 'ㄐㄩㄢˋ ㄩㄥˇ', meaning: '意味深長。雋，音ㄐㄩㄢˋ。' },
+          { word: '⑥ 咫尺', zhuyin: 'ㄓˇ ㄔˇ', meaning: '形容距離很近。周制八寸為咫，十寸為尺。' },
+          { word: '⑦ 不逾規矩', zhuyin: 'ㄅㄨˋ ㄩˊ ㄍㄨㄟ ㄐㄩˇ', meaning: '不超越法度規範。逾，超越。' },
+          { word: '⑧ 日月之蝕', zhuyin: 'ㄖˋ ㄩㄝˋ ㄓ ㄕˊ', meaning: '比喻君子坦蕩磊落，有過失人人皆能看見，改過則人人仰望。' },
+          { word: '⑨ 綢繆', zhuyin: 'ㄔㄡˊ ㄇㄡˊ', meaning: '情意纏綿濃厚。此指小人故意裝出親密甜蜜的樣子。' },
+          { word: '⑩ 緘默', zhuyin: 'ㄐㄧㄢ ㄇㄛˋ', meaning: '閉口不言。緘，音ㄐㄧㄢ，封閉。' },
+          { word: '⑪ 友直、友諒、友多聞', zhuyin: 'ㄧㄡˇ ㄓˊ ㄧㄡˇ ㄌㄧㄤˋ ㄧㄡˇ ㄉㄨㄛ ㄨㄣˊ', meaning: '結交正直、誠信、博學多聞的朋友（語出《論語・季氏篇》益者三友）。諒，誠信。' },
+          { word: '⑫ 潛移默化', zhuyin: 'ㄑㄧㄢˊ ㄧˊ ㄇㄛˋ ㄏㄨㄚˋ', meaning: '人的思想、性格或習慣，因受各種因素影響，無形中起了變化。' }
+        ],
+        rhetoric: [
+          { type: '引用與借代', quote: '引用李白〈黃鶴樓送孟浩然之廣陵〉「孤帆遠影碧山盡」及《論語》「友直、友諒、友多聞」', analysis: '「孤帆」以部分借代整艘船隻；引用古詩與經典名言使說理典雅而具說服力。' },
+          { type: '映襯（對比）', quote: '「君子坦蕩磊落，講究誠信……小人則綢繆甜蜜，遮掩偽飾，一心只求目的的達成，無所不用其極，誠信俱可拋。」', analysis: '將君子與小人的交友態度並列對比，凸顯擇友當重本質與誠信。' },
+          { type: '排比與誇飾', quote: '「有的只是點頭之交……有的可以相伴一程……有的是同好，有的甚且可以憂戚與共」；「近在咫尺，也有若千里之遙了」', analysis: '排比鋪陳朋友的層次；「近在咫尺，有若千里之遙」以誇飾對比心靈距離。' }
+        ]
+      },
+      {
+        id: 'L9',
+        number: '第九課',
+        title: '音樂家與職籃巨星',
+        author: '王溢嘉（現代散文・書信體議論文）',
+        isFullText: true,
+        readingTip: '本文選自《新編蟲洞書簡》，作者透過現在的自己（W）寫信給過去的自己（M），藉音樂家魯賓斯坦與職籃巨星喬丹的奮鬥故事，歸結出成功的要訣在於「苦練」。',
+        paragraphs: [
+          'M：\n一、被譽為二十世紀最佳鋼琴曲詮釋者的魯賓斯坦，像巴哈、莫札特般，是個音樂神童，三歲時就彈得一手好鋼琴。在他成名後，有一位年輕的淑女在聽完他出神入化的演奏後，以崇拜的口吻對他說：「我多麼希望我的鋼琴能夠彈得跟你一樣好。」魯賓斯坦回答說：「如果妳能一天練琴六到八個小時，並且心無旁騖地苦練許多年，妳的願望可能就會實現。」',
+          '二、即使音樂需要相當的天分，但魯賓斯坦強調的卻是「苦練」，而非「天分」。如果沒有苦練，那即使有再高的天分，也難以開花結果。我們常常迷惑於莫札特、貝多芬等人特殊的天分或資賦，而忽略了絢麗背後更可貴的苦練。',
+          '三、美國職業籃球的超級巨星，芝加哥公牛隊的「飛人」麥可．喬丹，他在籃球場上出神入化的演出，同樣令人嘆為觀止，那當然也是運動天分加上無數的苦練所造就出來的。但有很長一段時間，喬丹並不被認為是個天生的籃球好手。',
+          '四、喬丹在高中時，每天清晨五點就起床，在學校體育館開門前就先到外面練球；放學後留下來繼續練，回到家裡，更是和他哥哥及同伴拚命練習。週末若沒有比賽，他就從早到晚練球練個沒完。十年級時，雖然長到五呎十一吋，而且球技精湛，但教練還是嫌他「矮」，只讓他當學校代表隊的「二軍」。喬丹雖為此暗自飲泣，不過他並不氣餒，反而更賣力地磨練自己的球技，在「二軍」參賽時，每場球賽的平均得分高達二十八分。',
+          '五、而就在這一年裡，他「忽然」又長高了四．五吋，因為身高「暴漲」，他才順利地被選為學校正式代表隊的隊員。由於平日的苦練，再加上身高助勢，使他如虎添翼，而被北卡羅萊納大學籃球隊網羅，為他日後踏上職籃鋪路。但球隊教練看上他的並不是他的天分或身高，而是多年培養出來的勤奮不懈、苦練的精神。',
+          '六、如果喬丹要等到自己長得「夠高」，才加緊練習球技，那可能為時已晚。磨練，絕不是臨陣磨槍、臨渴掘井。即使你的資質再好，若沒有經過琢磨，也是一塊沒有什麼價值的璞玉。而如果你因為自覺在某方面不如人，而且相信「勤能補拙」，願意比別人花更多的心血去練習，使它成為一種良好的習慣，那麼有一天物換星移，情況變得對自己有利時，這種良好的習慣就更能使你脫穎而出。\nW 上'
+        ],
+        annotations: [
+          { word: '① 詮釋', zhuyin: 'ㄑㄩㄢˊ ㄕˋ', meaning: '詳細解釋事理，此指演奏樂曲。詮，音ㄑㄩㄢˊ。' },
+          { word: '② 出神入化', zhuyin: 'ㄔㄨ ㄕㄣˊ ㄖㄨˋ ㄏㄨㄚˋ', meaning: '形容技藝已到達極高的境界。' },
+          { word: '③ 心無旁騖', zhuyin: 'ㄒㄧㄣ ㄨˊ ㄆㄤˊ ㄨˋ', meaning: '專心一意，沒有其他雜念。騖，音ㄨˋ，奔馳。' },
+          { word: '④ 絢麗', zhuyin: 'ㄒㄩㄢˋ ㄌㄧˋ', meaning: '燦爛美麗。絢，音ㄒㄩㄢˋ。' },
+          { word: '⑤ 嘆為觀止', zhuyin: 'ㄊㄢˋ ㄨㄟˊ ㄍㄨㄢ ㄓˇ', meaning: '形容事物極好，令人讚嘆不已。' },
+          { word: '⑥ 二軍', zhuyin: 'ㄦˋ ㄐㄩㄣ', meaning: '指球隊中的預備球員。' },
+          { word: '⑦ 飲泣', zhuyin: 'ㄧㄣˇ ㄑㄧˋ', meaning: '眼淚往肚子裡吞，形容很悲傷。' },
+          { word: '⑧ 如虎添翼', zhuyin: 'ㄖㄨˊ ㄏㄨˇ ㄊㄧㄢ ㄧˋ', meaning: '比喻強者增添助力而更強。翼，音ㄧˋ。' },
+          { word: '⑨ 臨陣磨槍、臨渴掘井', zhuyin: 'ㄌㄧㄣˊ ㄓㄣˋ ㄇㄛˊ ㄑㄧㄤ', meaning: '比喻事到臨頭才想辦法。' },
+          { word: '⑩ 璞玉', zhuyin: 'ㄆㄨˊ ㄩˋ', meaning: '未經雕琢的玉石。璞，音ㄆㄨˊ。' },
+          { word: '⑪ 物換星移', zhuyin: 'ㄨˋ ㄏㄨㄢˋ ㄒㄧㄥ ㄧˊ', meaning: '比喻時間流轉，世事變遷。' },
+          { word: '⑫ 脫穎而出', zhuyin: 'ㄊㄨㄛ ㄧㄥˇ ㄦˊ ㄔㄨ', meaning: '比喻有才能的人顯露本領，超越眾人。穎，音ㄧㄥˇ，物體尖銳的末端。' }
+        ],
+        rhetoric: [
+          { type: '例證法（詳略並舉）', quote: '略舉鋼琴大師魯賓斯坦一天練琴六到八小時，詳敘職籃巨星喬丹高中被列為二軍仍苦練不懈', analysis: '跨越藝文與體育兩大領域舉例，且一略一詳，有力證明「苦練成就天才」。' },
+          { type: '暗喻（譬喻）', quote: '「即使你的資質再好，若沒有經過琢磨，也是一塊沒有什麼價值的璞玉。」', analysis: '以未雕琢的「璞玉」比喻未經苦練的先天資質，生動點出後天磨練的重要。' }
+        ]
+      },
+      {
+        id: 'L10',
+        number: '第十課',
+        title: '藍色串珠項鍊',
+        author: '歐斯勒（Oursler・西洋小說・張子樟譯）',
+        isFullText: true,
+        readingTip: '本篇為閱讀樂園選文，以「藍色串珠項鍊」為媒介，串起小女孩琴・格雷斯對姐姐的感恩孝心，以及店主彼得・理查茲走出喪愛陰霾的溫馨故事。',
+        paragraphs: [
+          '一、她不知道自己為姐姐買的耶誕禮物竟然改變了一個男人的人生。\n在琴．格雷斯走進彼得．理查茲的店那天，彼得是鎮上最孤獨的人。當時你可能有在報紙上看過相關報導，但報導並未提及男女主角的姓名，來龍去脈也不如我現在要說的詳盡。',
+          '二、彼得的店繼承自祖父。小小的櫥窗裡擺滿了各種漂亮的舊貨：一百多年前的手鐲、項鍊墜子、小盒子，還有黃金珠寶和銀製盒子，以及玉、象牙或瓷製的異國雕像。',
+          '三、在一個冬日下午，有個小女孩站在店門口，小臉貼近櫥窗玻璃，眼睛睜得大大的，很認真地仔細觀察櫥窗裡展示的商品，好像在找非常特別的東西。終於，她臉上露出了笑意，走進店裡。店裡很陰暗，但仍能看見架上擺滿了商品：珠寶盒、骨董槍、鐘錶、燈、曼陀鈴，還有許多她叫不出名字的東西。彼得一個人站在櫃臺後，他才三十歲，頭髮卻已開始灰白。他冷冷地看著這位小顧客，小女孩沒有戴手套的手撐在櫃臺桌面上。',
+          '四、「先生，請讓我看看櫥窗裡的那條藍色串珠好嗎？」她開口。\n彼得拿出了項鍊，展示給小女孩看，藍綠色的寶石在他蒼白的手中閃著美麗的光芒。\n「太完美了。」小女孩對自己說。「請您幫我包裝得漂漂亮亮的好嗎？」\n彼得面無表情地看了看她，然後開口問：「妳要買來送人？」\n「要買給我姐姐的。都是她在照顧我。這是媽媽死後的第一個耶誕節，我一直在找一樣最棒的耶誕禮物送給她。」\n「妳有多少錢？」彼得小心翼翼地問。\n小女孩忙著打開手帕的結，倒出一把硬幣，放在櫃臺上。「這是我全部的積蓄。」她簡單地解釋：「我一直在存錢要買禮物送給姐姐。」',
+          '五、彼得若有所思地看著她，然後小心地收起項鍊，遮住標價，不讓小女孩看到。他能告訴她項鍊的價錢嗎？小女孩大大的藍眼睛裡流露出的信任，像舊傷發作一樣打動了他。「等一下。」他轉身走進店後面。彼得回到櫃臺時手裡拿了一個盒子，用紅色包裝紙包著，上面還用綠色緞帶綁了蝴蝶結。「給妳。」他說：「小心回家的路上別弄丟了。」她開心地笑著跑出了店門。',
+          '六、他透過窗戶看著小女孩離開，心裡覺得比之前還要孤獨。琴．格雷斯和那條項鍊使他再一次想起了往日的不幸。小女孩金黃的頭髮，像小麥一樣；藍藍的眼睛，像大海一樣。以前，彼得愛過一名女子，她也有金黃的頭髮和藍藍的眼睛。那條藍寶石項鍊本來是要送她的禮物。然而，在一個下雨的夜晚，一輛轎車打滑駛離馬路，撞死了他心愛的人。從此，彼得．理查茲因為過度悲傷而一直活在孤獨中。店裡顧客上門時，他會禮貌地招呼他們，等到打烊後，他的世界就只剩下孤單的空洞了。他試著要擺脫日漸加劇的顧影自憐。',
+          '七、當耶誕夜到來，最後一個顧客也走了以後，彼得終於鬆了口氣。又一年要過去了。但是對彼得．理查茲來說，那一夜還沒有結束。門開了，一位年輕的小姐匆匆進到店裡。彼得覺得她很面熟——金黃的頭髮，藍藍的眼睛——卻想不起來在何時何處見過她。她一句話也沒說，只是從皮包裡拿出一個盒子放到了櫃臺上，盒子用拆開過的紅色包裝紙包著，上面還有綠色緞帶綁的蝴蝶結。盒子裡面是那條藍寶石項鍊，再度在彼得面前閃耀著。\n「這條項鍊是從您店裡賣出的嗎？」她問。\n彼得看了看她，眼神不再冷漠。「是的，小姐。」他溫柔地說。「這項鍊多少錢？」「我不能說。」彼得說：「銷售員從不告訴別人顧客付了多少錢。」「但是琴沒有這麼多錢啊，她怎麼可能買得起項鍊呢？」\n彼得把拆開的盒子重新包裝，非常仔細、漂亮，就像十天前他為琴．格雷斯做的一樣。「她付出了一個人所能給的最高價錢。」他說：「她傾囊而出。」',
+          '八、小店裡寂靜無聲了好一會兒。最後，彼得開口說：「今天是耶誕夜，我店裡也沒有客人了，而我很不幸地沒有別人能讓我送禮物。能讓我送您回家嗎？我衷心祝您耶誕快樂。」\n於是，在不停響著的鐘聲裡，彼得．理查茲和一位他還不知道姓名的女性走向一個充滿希望和幸福的新開始。'
+        ],
+        annotations: [
+          { word: '① 來龍去脈', zhuyin: 'ㄌㄞˊ ㄌㄨㄥˊ ㄑㄩˋ ㄇㄞˋ', meaning: '比喻事情首尾始末條理清楚。' },
+          { word: '② 曼陀鈴', zhuyin: 'ㄇㄢˋ ㄊㄨㄛˊ ㄌㄧㄥˊ', meaning: '一種彈撥樂器，音域、外型接近小提琴。' },
+          { word: '③ 打烊', zhuyin: 'ㄉㄚˇ ㄧㄤˋ', meaning: '商店晚上關門停止營業。烊，音ㄧㄤˋ。' },
+          { word: '④ 顧影自憐', zhuyin: 'ㄍㄨˋ ㄧㄥˇ ㄗˋ ㄌㄧㄢˊ', meaning: '看著自己的形影，自憐身世。形容孤獨失意的樣子。' },
+          { word: '⑤ 傾囊', zhuyin: 'ㄑㄧㄥ ㄋㄤˊ', meaning: '將袋子裡的東西完全倒出來，在此形容竭盡所有。' }
+        ],
+        rhetoric: [
+          { type: '倒敘與伏筆（楔子）', quote: '開頭第一段「她不知道自己為姐姐買的耶誕禮物竟然改變了一個男人的人生」', analysis: '先預示結局製造懸念，後文再揭曉項鍊原本是彼得要送給車禍亡妻的禮物，前後呼應。' },
+          { type: '雙關與象徵', quote: '「她付出了一個人所能給的最高價錢——她傾囊而出。」', analysis: '「最高價錢」表面指金額，實則象徵小女孩傾盡所有的純真感恩之心，點亮全文主旨。' }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 二、全十課會考與遊戲題庫（緊扣翰林七上課本原文、注釋、修辭與題解）
+    // =========================================================================
+    const QUESTION_BANK = [
+      // 第一課〈夏夜〉
+      { lessonId: 'L1', tag: '第一課〈夏夜〉', q: '〈夏夜〉中「火紅的太陽也滾著火輪子回家了」運用了哪兩種修辭技巧？', options: ['轉化（擬人）、借喻', '排比、誇飾', '設問、頂真', '倒反、映襯'], answer: 0, explain: '「滾著火輪子」用火輪子借喻夕陽，「回家了」則是將太陽擬人化。' },
+      { lessonId: 'L1', tag: '第一課〈夏夜〉', q: '〈夏夜〉一詩中，作者用「撒了滿天的珍珠和一枚又大又亮的銀幣」來比喻什麼？', options: ['滿天的星星與一輪明月', '提著燈籠的螢火蟲與街燈', '花園裡的蝴蝶與小河', '小妹妹夢境中的寶藏'], answer: 0, explain: '課本注釋明確指出：「珍珠在此比喻星星，銀幣在此比喻月亮。」' },
+      { lessonId: 'L1', tag: '第一課〈夏夜〉', q: '〈夏夜〉第二節描寫「只有窗外瓜架上的南瓜還醒著……只有綠色的小河還醒著……只有夜風還醒著」，主要目的為何？', options: ['以動襯靜，為安詳的夏夜增添蓬勃生機', '表現暴風雨即將來臨的緊張氣氛', '抱怨夏夜太吵讓人睡不著覺', '描寫白天農村的忙碌景象'], answer: 0, explain: '透過南瓜伸藤、小河歌唱、夜風與螢火蟲旅行「以動襯靜」，襯托夏夜的寧靜與生機。' },
+      { lessonId: 'L1', tag: '第一課〈夏夜〉', q: '下列〈夏夜〉課本字詞的注音，何者正確？', options: ['「撒」了滿天：ㄙㄚˇ', '「闔」上眼睛：ㄍㄜˊ', '山「巒」：ㄌㄧㄢˊ', '藤「蔓」：ㄇㄢˋ'], answer: 0, explain: '「撒」讀ㄙㄚˇ（散布）；闔讀ㄏㄜˊ；巒讀ㄌㄨㄢˊ；藤蔓的「蔓」讀ㄨㄢˋ。' },
+
+      // 第二課〈無心的錯誤〉
+      { lessonId: 'L2', tag: '第二課〈無心的錯誤〉', q: '在劉墉〈無心的錯誤〉中，開頭寫一位留美學生在飛機上遞紙條開玩笑說「我要劫機」，結果帶來什麼後果？', options: ['降落時遭近百位荷槍實彈警察包圍，押上警車送審並面臨十五年徒刑', '空中小姐覺得很有趣，請他喝免費飲料', '機長廣播稱讚他很幽默', '只有口頭警告便讓他直接回家'], answer: 0, explain: '課文第一段敘述該留學生雖辯稱只是開玩笑，仍被押上警車送審並面臨十五年徒刑。' },
+      { lessonId: 'L2', tag: '第二課〈無心的錯誤〉', q: '〈無心的錯誤〉中，作者發現兒子趁父母不在時請朋友肯尼來後院做什麼危險的事？', options: ['在處處朽葉、天乾物燥的冬天放沖天炮', '在游泳池裡偷養鱷魚', '把鄰居的腳踏車拆解', '在客廳裡燃放煙火'], answer: 0, explain: '課文第三段提到作者在後院整園子時發現許多沖天炮細竹條，冬天乾枯極易引發森林大火。' },
+      { lessonId: 'L2', tag: '第二課〈無心的錯誤〉', q: '下列〈無心的錯誤〉課本注音，何者完全正確？', options: ['「荷」槍實彈：ㄏㄜˋ；「慫」恿：ㄙㄨㄥˇ', '心「悚」：ㄕㄨˋ；「彌」補：ㄇㄧˇ', '「肇」事：ㄓㄠ；「審」度：ㄉㄨˋ', '「靶」子：ㄅㄚ；通「緝」犯：ㄐㄧˊ'], answer: 0, explain: '荷槍實彈讀ㄏㄜˋ；慫恿讀ㄙㄨㄥˇ ㄩㄥˇ；悚讀ㄙㄨㄥˇ；審度讀ㄕㄣˇ ㄉㄨㄛˋ；通緝讀ㄊㄨㄥ ㄑㄧˋ。' },
+      { lessonId: 'L2', tag: '第二課〈無心的錯誤〉', q: '〈無心的錯誤〉文末作者舉自己十年前一位學生「找朋友抓住欠錢不還的人逼債」為例，結果該學生變成了什麼？', options: ['擄人勒贖的通緝犯，斷送了大學前途', '成功要回欠款的商業奇才', '社區表揚的見義勇為青年', '警察局的榮譽顧問'], answer: 0, explain: '課文第五段指出，該學生自認動機只是討回自己的錢，卻因非法抓人觸犯擄人勒贖罪成為通緝犯。' },
+
+      // 第三課〈母親的教誨〉
+      { lessonId: 'L3', tag: '第三課〈母親的教誨〉', q: '〈母親的教誨〉中，胡適的母親說「你要學他，不要跌他的股」，句中「跌他的股」是什麼意思？', options: ['方言，指讓父親丟臉', '走路不小心跌倒受傷', '買股票賠錢', '踩在父親的腳印上'], answer: 0, explain: '課本注釋⑤明確解釋：「跌他的股：方言，指讓父親丟臉。股，大腿。」' },
+      { lessonId: 'L3', tag: '第三課〈母親的教誨〉', q: '〈母親的教誨〉中，胡適因為隨口說了一句什麼輕薄的話，惹得母親在晚上人靜後罰他跪下重罰？', options: ['「娘（涼）什麼！老子都不老子呀。」', '「我再也不要去學堂念生書了！」', '「玉英姨母拿的小衫真難看！」', '「我今天不想背書也不想吃早飯！」'], answer: 0, explain: '胡適利用「涼」與「娘」諧音雙關頂撞姨母，觸怒母親而遭重罰。' },
+      { lessonId: 'L3', tag: '第三課〈母親的教誨〉', q: '胡適患了「眼翳病」一年多醫不好，母親後來用什麼方法為他治療，展現「嚴師兼慈母」的深情？', options: ['半夜把他叫醒，親口用舌頭舔他的病眼', '每天帶他去大城市看洋醫生', '幫他戴上厚重的墨鏡', '請私塾先生幫他針灸'], answer: 0, explain: '課文第三段寫母親又悔又急，聽信偏方半夜用舌頭舔他的病眼，令人動容。' },
+      { lessonId: 'L3', tag: '第三課〈母親的教誨〉', q: '下列〈母親的教誨〉字詞讀音，何者正確？', options: ['「擰」我的肉：ㄋㄧㄥˇ', '教「誨」：ㄏㄨㄟˇ', '眼「翳」病：ㄧˊ', '廣「漠」：ㄇㄟˋ'], answer: 0, explain: '「擰」讀ㄋㄧㄥˇ（用手指夾住皮肉扭動）；誨讀ㄏㄨㄟˋ；翳讀ㄧˋ；漠讀ㄇㄛˋ。' },
+
+      // 第四課〈論語選〉
+      { lessonId: 'L4', tag: '第四課〈論語選〉', q: '孔子對子游說：「今之孝者，是謂能養。至於犬馬，皆能有養；不敬，何以別乎？」這句話強調行孝的核心為何？', options: ['對父母須懷抱真誠的「敬愛之心」', '只要給父母足夠的金錢與食物即可', '飼養寵物要跟孝順父母一樣用心', '在外面要對長輩表現得很客氣'], answer: 0, explain: '孔子指出供養父母若缺乏「敬意」，便與飼養犬馬無異，點出「敬」才是孝的本質。' },
+      { lessonId: 'L4', tag: '第四課〈論語選〉', q: '「譬如為山，未成一簣，止，吾止也！」後來衍伸為哪一個成語，比喻只差最後一步而未能成功？', options: ['功虧一簣', '愚公移山', '精衛填海', '水滴石穿'], answer: 0, explain: '「功虧一簣」出自此則「未成一簣」，比喻事情只差最後一點努力而未能成功。' },
+      { lessonId: 'L4', tag: '第四課〈論語選〉', q: '曾子「吾日三省吾身」的三個反省項目，不包含下列哪一項？', options: ['飲食起居是否節儉有度', '為人謀而不忠乎', '與朋友交而不信乎', '傳不習乎'], answer: 0, explain: '曾子三省包含：替人謀劃是否盡忠、交友是否守信、老師傳授學業是否溫習。' },
+      { lessonId: 'L4', tag: '第四課〈論語選〉', q: '下列《論語選》字詞解釋與讀音，何者正確？', options: ['傳不「習」乎：溫習；「傳」讀ㄔㄨㄢˊ', '未成一「簣」：讀ㄍㄨㄟˋ，指土堆', '吾日「三」省：專指早、中、晚三次', '「為」人謀：讀ㄨㄟˊ，指成為'], answer: 0, explain: '「傳」讀ㄔㄨㄢˊ，指老師傳授的學問；簣讀ㄎㄨㄟˋ，盛土竹筐；三為虛數（多次）；為讀ㄨㄟˋ（替）。' },
+
+      // 第五課〈背影〉
+      { lessonId: 'L5', tag: '第五課〈背影〉', q: '朱自清〈背影〉一文中，哪一個畫面最集中展現了深沉的父愛，讓作者瞬間流下眼淚？', options: ['父親肥胖的身子攀爬月台、穿過鐵道去買橘子的背影', '父親在茶館裡與茶房討價還價的樣子', '父親在火車上幫作者鋪好紫毛大衣', '父親在家裡整理祖母喪事的樣子'], answer: 0, explain: '父親不顧行動不便攀爬月台買橘子的背影，是全篇最感人的高潮畫面。' },
+      { lessonId: 'L5', tag: '第五課〈背影〉', q: '〈背影〉中作者兩度自嘲「我那時真是聰明過分」、「那時真是太聰明了」，這運用了哪種修辭技巧？', options: ['倒反（反語）', '誇飾', '頂真', '回文'], answer: 0, explain: '表面說自己太聰明，實則自責當時年少無知、不體諒父親的細心關愛，屬於倒反修辭。' },
+      { lessonId: 'L5', tag: '第五課〈背影〉', q: '下列〈背影〉課本字詞的解釋，何者正確？', options: ['「蹣跚」：腿腳不靈便，走路搖擺緩慢的樣子', '「賦閒」：在家寫賦作詩', '「變賣典質」：買進許多高級古董', '「躊躇」：形容動作非常迅速'], answer: 0, explain: '蹣跚（ㄆㄢˊ ㄕㄢ）形容走路搖擺緩慢；賦閒指失業在家；變賣典質指賣掉或抵押財物；躊躇指猶豫不決。' },
+      { lessonId: 'L5', tag: '第五課〈背影〉', q: '〈背影〉末段父親來信說「大約大去之期不遠矣」，句中「大去」是什麼意思？', options: ['去世的婉辭', '要去很遠的地方旅行', '準備搬家到北京', '決定辭去所有工作'], answer: 0, explain: '課本注釋⑬明確指出：「大去：去世的婉辭。」' },
+
+      // 第六課〈心囚〉
+      { lessonId: 'L6', tag: '第六課〈心囚〉', q: '〈心囚〉一文中，作者杏林子自小學六年級起罹患哪一種疾病，導致全身關節逐漸失去活動自由？', options: ['類風溼關節炎', '小兒麻痺症', '漸凍人症', '先天性心臟病'], answer: 0, explain: '課文第二段明確寫道：「自從小學六年級時，我被一種叫做『類風溼關節炎』的怪病纏身之後，就逐漸失去活動的自由。」' },
+      { lessonId: 'L6', tag: '第六課〈心囚〉', q: '〈心囚〉第五段中，作者認為真正能夠囚住人的並不是身體上的疾病，而是什麼？', options: ['心理上失望、悲觀、頹喪、憤怒、憂慮築成的無形之網', '六席大的狹小斗室', '醫師與家人的嚴格照顧', '外在環境的貧窮與忙碌'], answer: 0, explain: '第五段指出負面消極的心理築成一面看不見的網，才是真正的「心囚」。' },
+      { lessonId: 'L6', tag: '第六課〈心囚〉', q: '〈心囚〉結尾寫道：「他們看似自由，卻心陷囹圄。比起我，到底誰更像是囚犯呢？」這句話運用了哪兩種修辭？', options: ['映襯、激問（設問）', '誇飾、頂真', '借代、回文', '擬人、雙關'], answer: 0, explain: '「看似自由，卻心陷囹圄」是映襯對比；「到底誰更像是囚犯呢？」答案在問題反面，屬於激問。' },
+      { lessonId: 'L6', tag: '第六課〈心囚〉', q: '下列〈心囚〉課本註釋的注音與字義，何者完全正確？', options: ['「囹圄」：音ㄌㄧㄥˊ ㄩˇ，牢獄', '「禁錮」：音ㄐㄧㄣˋ ㄍㄨˇ，指禁止出國', '「轄制」：音ㄏㄞˋ ㄓˋ，指傷害控制', '「沉溺」：音ㄔㄣˊ ㄖㄨㄛˋ，指游泳溺水'], answer: 0, explain: '囹圄讀ㄌㄧㄥˊ ㄩˇ，意為牢獄；禁錮讀ㄐㄧㄣˋ ㄍㄨˋ（囚禁）；轄制讀ㄒㄧㄚˊ ㄓˋ（管轄限制）；沉溺讀ㄔㄣˊ ㄋㄧˋ。' },
+
+      // 第七課〈兒時記趣〉
+      { lessonId: 'L7', tag: '第七課〈兒時記趣〉', q: '〈兒時記趣〉中，作者之所以「時有物外之趣」，最關鍵的原因是什麼？', options: ['見藐小微物必細察其紋理，並發揮豐富的想像力', '家裡非常有錢，買了很多玩具', '經常到深山大澤去旅行探險', '老師每天帶學生到戶外寫生'], answer: 0, explain: '第一段指出「見藐小微物，必細察其紋理，故時有物外之趣」，觀察力與想像力是關鍵。' },
+      { lessonId: 'L7', tag: '第七課〈兒時記趣〉', q: '〈兒時記趣〉中「項為之強」的「強」字，其讀音與意義為何？', options: ['音ㄐㄧㄤ，通「僵」，僵硬的意思', '音ㄑㄧㄤˊ，強壯的意思', '音ㄐㄧㄤˋ，倔強的意思', '音ㄑㄧㄤˇ，勉強的意思'], answer: 0, explain: '「強」在此通「僵」，讀ㄐㄧㄤ，形容抬頭看蚊子太久脖子僵硬。' },
+      { lessonId: 'L7', tag: '第七課〈兒時記趣〉', q: '「忽有龐然大物，拔山倒樹而來，蓋一癩蝦蟆也。」句中的「蓋」字解釋為何？', options: ['原來是（承接上文解釋原因）', '蓋子', '大概、猜測', '覆蓋'], answer: 0, explain: '「蓋」在文言文中常作連詞，解釋原因，相當於「原來是」。' },
+      { lessonId: 'L7', tag: '第七課〈兒時記趣〉', q: '下列〈兒時記趣〉句子，何者沒有使用「譬喻（擬作）」修辭？', options: ['余年幼，方出神，不覺呀然驚恐', '私擬作群鶴舞空', '以叢草為林，以蟲蟻為獸', '以土礫凸者為丘，凹者為壑'], answer: 0, explain: '「不覺呀然驚恐」是直接敘述作者受驚的神情，並未將甲物比喻為乙物。' },
+
+      // 第八課〈朋友相交〉
+      { lessonId: 'L8', tag: '第八課〈朋友相交〉', q: '琹涵〈朋友相交〉開頭引用李白〈黃鶴樓送孟浩然之廣陵〉：「孤帆遠影碧山盡，唯見長江天際流。」其中「孤帆」運用了哪種修辭？', options: ['借代（以帆借代船隻）', '誇飾', '頂真', '回文'], answer: 0, explain: '「孤帆」以船的一部分「帆」借代整艘「船隻」。' },
+      { lessonId: 'L8', tag: '第八課〈朋友相交〉', q: '〈朋友相交〉中，作者提出交友最核心的綱領為何？', options: ['朋友相交，貴在誠信', '朋友越多越好，來者不拒', '只跟功課最好的同學做朋友', '朋友之間必須每天見面吃飯'], answer: 0, explain: '課文第二段明確點出全文綱領：「朋友相交，貴在誠信。」' },
+      { lessonId: 'L8', tag: '第八課〈朋友相交〉', q: '〈朋友相交〉第六段比較君子與小人交友的差異，下列敘述何者正確？', options: ['君子坦蕩磊落、言行如日月之蝕；小人則綢繆甜蜜、遮掩偽飾、誠信俱可拋', '君子喜歡說甜言蜜語；小人則沉默寡言', '君子交友講求利益交換；小人交友淡如水', '君子與小人沒有任何差別'], answer: 0, explain: '課文第六段以強烈對比刻畫君子光明磊落與小人虛偽重利的不同。' },
+      { lessonId: 'L8', tag: '第八課〈朋友相交〉', q: '〈朋友相交〉文末作者引用《論語》「友直、友諒、友多聞」作為傾心交往的對象，其中「友諒」是指哪種朋友？', options: ['誠信的朋友', '會原諒別人遲到的朋友', '聲音很宏亮的朋友', '擅長畫畫的朋友'], answer: 0, explain: '課本注釋⑪指出：「友直、友諒、友多聞：此指正直的朋友、誠信的朋友、博學多聞的朋友。」' },
+
+      // 第九課〈音樂家與職籃巨星〉
+      { lessonId: 'L9', tag: '第九課〈音樂家與職籃巨星〉', q: '〈音樂家與職籃巨星〉中，鋼琴大師魯賓斯坦回答崇拜他的年輕淑女，需要如何才能彈得跟他一樣好？', options: ['一天練琴六到八個小時，並且心無旁騖地苦練許多年', '去買一架最昂貴的古董鋼琴', '只要天生是音樂神童就不用練習', '每天聽六個小時的音樂會'], answer: 0, explain: '課文第一段魯賓斯坦回答：「如果妳能一天練琴六到八個小時，並且心無旁騖地苦練許多年，妳的願望可能就會實現。」' },
+      { lessonId: 'L9', tag: '第九課〈音樂家與職籃巨星〉', q: '〈音樂家與職籃巨星〉中，麥可・喬丹在十年級（高一）時曾遭遇什麼挫折，但他卻因此更賣力磨練球技？', options: ['教練嫌他「矮」，只讓他當學校代表隊的「二軍」', '他在比賽中不小心投進對手籃框', '學校因為經費不足解散了籃球隊', '他完全不會運球與投籃'], answer: 0, explain: '課文第四段寫喬丹十年級時雖長到五呎十一吋且球技精湛，仍因教練嫌矮被列為二軍，他暗自飲泣後反而更拚命練球。' },
+      { lessonId: 'L9', tag: '第九課〈音樂家與職籃巨星〉', q: '〈音樂家與職籃巨星〉結尾說：「即使你的資質再好，若沒有經過琢磨，也是一塊沒有什麼價值的璞玉。」這句話運用了哪種修辭？', options: ['暗喻（譬喻）', '誇飾', '設問', '借代'], answer: 0, explain: '將未經苦練的良好資質比喻為「沒有什麼價值的璞玉」，屬於暗喻。' },
+      { lessonId: 'L9', tag: '第九課〈音樂家與職籃巨星〉', q: '下列〈音樂家與職籃巨星〉課本字詞的注音，何者正確？', options: ['心無旁「騖」：ㄨˋ；「璞」玉：ㄆㄨˊ', '「詮」釋：ㄑㄩㄢ；「絢」麗：ㄒㄩㄣˊ', '如虎添「翼」：ㄐㄧˋ；脫「穎」而出：ㄧㄥ', '「飲」泣：ㄧㄣˋ；「二」軍：ㄦˋ'], answer: 0, explain: '騖讀ㄨˋ；璞讀ㄆㄨˊ；詮讀ㄑㄩㄢˊ；絢讀ㄒㄩㄢˋ；翼讀ㄧˋ；穎讀ㄧㄥˇ。' },
+
+      // 第十課〈藍色串珠項鍊〉
+      { lessonId: 'L10', tag: '第十課〈藍色串珠項鍊〉', q: '〈藍色串珠項鍊〉中，小女孩琴・格雷斯為什麼要買那條藍色串珠項鍊？', options: ['媽媽死後的第一個耶誕節，想買最棒的禮物送給一直照顧她的姐姐', '想買來當作自己生日的裝飾品', '受鄰居阿姨請託幫忙代購', '想拿去學校跟同學炫耀'], answer: 0, explain: '課文第四段琴說：「要買給我姐姐的。都是她在照顧我。這是媽媽死後的第一個耶誕節，我一直在找一樣最棒的耶誕禮物送給她。」' },
+      { lessonId: 'L10', tag: '第十課〈藍色串珠項鍊〉', q: '店主彼得・理查茲為什麼在看到小女孩的一把硬幣時，小心地收起項鍊並「遮住標價」？', options: ['為了成全小女孩感恩姐姐的心意，不讓她因看到高昂標價而失望放棄', '因為標價牌上的數字寫錯了', '因為他打算趁機抬高價格', '因為那條項鍊是非賣品'], answer: 0, explain: '彼得被小女孩的真誠與藍眼睛打動，體貼地遮住標價並用紅紙綠緞帶包裝好賣給她。' },
+      { lessonId: 'L10', tag: '第十課〈藍色串珠項鍊〉', q: '耶誕夜時，琴・格雷斯的姐姐帶著項鍊回店裡詢問價格，彼得如何回答？', options: ['「她付出了一個人所能給的最高價錢——她傾囊而出。」', '「請妳幫妹妹補齊剩下的兩百元差額。」', '「這條項鍊其實只是便宜的玻璃珠。」', '「我那天算錯錢了，請把項鍊退還給我。」'], answer: 0, explain: '課文第七段彼得拒絕透露標價，並讚美琴「付出了一個人所能給的最高價錢——她傾囊而出」。' },
+      { lessonId: 'L10', tag: '第十課〈藍色串珠項鍊〉', q: '〈藍色串珠項鍊〉一文開頭第一段寫：「她不知道自己為姐姐買的耶誕禮物竟然改變了一個男人的人生。」這在小說寫作上具有什麼作用？', options: ['預示故事結局，營造懸疑效果，吸引讀者閱讀興趣', '直接交代男主角的職業與年齡', '說明報紙報導的錯誤之處', '描寫耶誕節熱鬧的街景'], answer: 0, explain: '首段作為小說的「楔子」，預示項鍊將改變男主角彼得孤獨的人生，引發讀者好奇。' }
+    ];
+
+    // 五大守護魔王
+    const MONSTERS = [
+      { id: 'M1', name: '夜空銀幣精靈', icon: '🧚‍♂️', hp: 100, lessons: ['L1', 'L2'], desc: '守護第一～二課，擅長夏夜意象與查證考驗！', badge: '🌙 星夜守護徽章' },
+      { id: 'M2', name: '警笛迷霧巨獸', icon: '🐺', hp: 100, lessons: ['L2', 'L3'], desc: '守護第二～三課，考驗傳言查證與慈母教誨！', badge: '🛡️ 明辨是非徽章' },
+      { id: 'M3', name: '孔門試煉石像', icon: '🗿', hp: 100, lessons: ['L4', 'L5'], desc: '守護第四～五課，精通論語三則與浦口月台父愛！', badge: '📜 儒林博學徽章' },
+      { id: 'M4', name: '無形鐐銬魔君', icon: '⛓️', hp: 100, lessons: ['L6', 'L7'], desc: '守護第六～七課，考驗突破心囚與兒時物外之趣！', badge: '🔓 心靈自由徽章' },
+      { id: 'M5', name: '藍松石守護龍', icon: '🐉', hp: 100, lessons: ['L8', 'L9', 'L10'], desc: '終極魔王！守護第八～十課全冊精華考題！', badge: '👑 文豪屠龍宗師' }
+    ];
+
+    // =========================================================================
+    // 三、雙重鏡像持久化存檔系統 (localStorage + IndexedDB) 與帳號管理
+    // =========================================================================
+    const ACCOUNTS_DB_KEY = 'g7_rpg_accounts_db';
+    const ACTIVE_USER_KEY = 'g7_rpg_active_user';
+    const LAST_USER_KEY = 'g7_rpg_last_user';
+    const IDB_NAME = 'G7_RPG_PersistentDB';
+    const IDB_STORE = 'kv_store';
+
+    let currentSessionMode = 'guest';
+    let currentUsername = '訪客勇者';
+    let guestUpgradePending = false;
+    let idbInstance = null;
+
+    let currentLessonIdx = 0;
+    let hideAnnotations = false;
+    let fontSizeLevel = 0; // 0: 標準, 1: 放大, 2: 特大
+
+    function openPersistentIDB() {
+      return new Promise((resolve) => {
+        if (idbInstance) return resolve(idbInstance);
+        if (!window.indexedDB) return resolve(null);
+        try {
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) {
+              db.createObjectStore(IDB_STORE);
+            }
+          };
+          req.onsuccess = (e) => {
+            idbInstance = e.target.result;
+            resolve(idbInstance);
+          };
+          req.onerror = () => resolve(null);
+        } catch (err) {
+          resolve(null);
+        }
+      });
+    }
+
+    async function idbSet(key, val) {
+      const db = await openPersistentIDB();
+      if (!db) return;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).put(val, key);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        } catch (e) {
+          resolve();
+        }
+      });
+    }
+
+    async function idbGet(key) {
+      const db = await openPersistentIDB();
+      if (!db) return null;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).get(key);
+          req.onsuccess = () => resolve(req.result ?? null);
+          req.onerror = () => resolve(null);
+        } catch (e) {
+          resolve(null);
+        }
+      });
+    }
+
+    function getDefaultPlayerState() {
+      return {
+        xp: 10,
+        level: 1,
+        streak: 0,
+        bestStreak: 0,
+        kills: 0,
+        rocketWins: 0,
+        medals: [],
+        masteredLessons: [],
+        rewardedLessons: [],
+        customTexts: {}
+      };
+    }
+
+    let playerState = getDefaultPlayerState();
+
+    function normalizePlayerState(raw) {
+      const base = getDefaultPlayerState();
+      const merged = { ...base, ...(raw || {}) };
+      if (!Array.isArray(merged.medals)) merged.medals = [];
+      if (!Array.isArray(merged.masteredLessons)) merged.masteredLessons = [];
+      if (!Array.isArray(merged.rewardedLessons)) {
+        merged.rewardedLessons = [...merged.masteredLessons];
+      }
+      if (!merged.customTexts || typeof merged.customTexts !== 'object') merged.customTexts = {};
+      return merged;
+    }
+
+    function loadAccountsDB() {
+      try {
+        const raw = localStorage.getItem(ACCOUNTS_DB_KEY);
+        const db = raw ? JSON.parse(raw) : {};
+        return (db && typeof db === 'object') ? db : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveAccountsDB(db) {
+      try {
+        localStorage.setItem(ACCOUNTS_DB_KEY, JSON.stringify(db));
+        idbSet(ACCOUNTS_DB_KEY, db);
+      } catch (e) {
+        console.warn('寫入帳號資料庫失敗', e);
+      }
+    }
+
+    function setPersistentSessionKeys(activeUser, lastUser) {
+      try {
+        if (activeUser) {
+          localStorage.setItem(ACTIVE_USER_KEY, activeUser);
+          idbSet(ACTIVE_USER_KEY, activeUser);
+        } else {
+          localStorage.removeItem(ACTIVE_USER_KEY);
+          idbSet(ACTIVE_USER_KEY, '');
+        }
+        if (lastUser) {
+          localStorage.setItem(LAST_USER_KEY, lastUser);
+          idbSet(LAST_USER_KEY, lastUser);
+        }
+      } catch (e) {
+        console.warn('更新工作階段記憶失敗', e);
+      }
+    }
+
+    function getLevelTitle(level) {
+      if (level >= 15) return '文壇宗師';
+      if (level >= 10) return '翰林學士';
+      if (level >= 7) return '博雅秀才';
+      if (level >= 4) return '書院門生';
+      return '初入文壇';
+    }
+
+    function showToast(message, type = 'info') {
+      let container = document.getElementById('toast-container');
+      if (!container) {
+        container = document.createElement('div');
+        container.id = 'toast-container';
+        container.className = 'fixed bottom-4 right-4 z-[9999] flex flex-col gap-2 max-w-sm pointer-events-none';
+        document.body.appendChild(container);
+      }
+      const colors = {
+        success: 'bg-emerald-700 border-emerald-400 text-white',
+        error: 'bg-rose-700 border-rose-400 text-white',
+        info: 'bg-[#1E3A5F] border-amber-300 text-amber-100'
+      };
+      const toast = document.createElement('div');
+      toast.className = `px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-bold transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    function addXP(amount) {
+      playerState.xp = (playerState.xp || 0) + amount;
+      playerState.level = Math.floor(playerState.xp / 100) + 1;
+      savePlayerState();
+    }
+
+    function updatePlayerUI() {
+      const state = normalizePlayerState(playerState);
+      const setTxt = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+      setTxt('ui-username', currentUsername || '訪客勇者');
+      setTxt('ui-level', `Lv.${state.level}`);
+      setTxt('ui-title', getLevelTitle(state.level));
+      setTxt('ui-xp', `${state.xp}`);
+      setTxt('ui-streak', `${state.streak}`);
+      setTxt('ui-best-streak', `${state.bestStreak}`);
+      setTxt('ui-kills', `${state.kills}`);
+      setTxt('ui-rocket-wins', `${state.rocketWins || 0}`);
+
+      const masteredCount = state.masteredLessons.length;
+      setTxt('ui-mastered-count', `${masteredCount} / 10`);
+      const mBar = document.getElementById('ui-mastered-bar');
+      if (mBar) mBar.style.width = `${Math.min(100, (masteredCount / 10) * 100)}%`;
+
+      const xpBar = document.getElementById('ui-xp-bar');
+      if (xpBar) xpBar.style.width = `${state.xp % 100}%`;
+
+      const guestSaveBtn = document.getElementById('ui-guest-save-btn');
+      if (guestSaveBtn) {
+        if (currentSessionMode === 'account') guestSaveBtn.classList.add('hidden');
+        else guestSaveBtn.classList.remove('hidden');
+      }
+    }
+
+    function refreshAllViews() {
+      updatePlayerUI();
+      renderLessonNav();
+      renderLessonDetail();
+      renderMonsterLobby();
+      renderRocketReviewCards();
+    }
+
+    function savePlayerState() {
+      try {
+        if (currentSessionMode === 'account' && currentUsername) {
+          const db = loadAccountsDB();
+          if (db[currentUsername]) {
+            db[currentUsername].data = normalizePlayerState(playerState);
+            db[currentUsername].updatedAt = new Date().toISOString();
+            saveAccountsDB(db);
+            setPersistentSessionKeys(currentUsername, currentUsername);
+          }
+        } else {
+          sessionStorage.setItem('g7_rpg_guest_temp', JSON.stringify(playerState));
+        }
+      } catch (e) {
+        console.warn('寫入存檔失敗', e);
+      }
+      updatePlayerUI();
+    }
+
+    async function loadPlayerState() {
+      try {
+        let db = loadAccountsDB();
+        if (Object.keys(db).length === 0) {
+          const idbDB = await idbGet(ACCOUNTS_DB_KEY);
+          if (idbDB && typeof idbDB === 'object' && Object.keys(idbDB).length > 0) {
+            db = idbDB;
+            localStorage.setItem(ACCOUNTS_DB_KEY, JSON.stringify(db));
+          }
+        }
+
+        let activeUser = localStorage.getItem(ACTIVE_USER_KEY);
+        if (!activeUser) {
+          const idbActive = await idbGet(ACTIVE_USER_KEY);
+          if (idbActive) {
+            activeUser = idbActive;
+            localStorage.setItem(ACTIVE_USER_KEY, activeUser);
+          }
+        }
+
+        let lastUser = localStorage.getItem(LAST_USER_KEY);
+        if (!lastUser) {
+          const idbLast = await idbGet(LAST_USER_KEY);
+          if (idbLast) {
+            lastUser = idbLast;
+            localStorage.setItem(LAST_USER_KEY, lastUser);
+          }
+        }
+
+        if (activeUser && db[activeUser]) {
+          currentSessionMode = 'account';
+          currentUsername = activeUser;
+          playerState = normalizePlayerState(db[activeUser].data);
+          hideStartGUI();
+          refreshAllViews();
+          showToast(`🔑 歡迎回來，${activeUser}！已自動恢復 Lv.${playerState.level}（最高 ${playerState.bestStreak} 連勝）存檔！`, 'success');
+          return;
+        }
+
+        currentSessionMode = 'guest';
+        currentUsername = '訪客勇者';
+        playerState = getDefaultPlayerState();
+        renderQuickContinueBanner(db, lastUser);
+        renderSavedAccountsList();
+      } catch (e) {
+        playerState = getDefaultPlayerState();
+      }
+      updatePlayerUI();
+    }
+
+    function renderQuickContinueBanner(db, lastUser) {
+      const banner = document.getElementById('quick-continue-banner');
+      if (!banner) return;
+      const targetUser = (lastUser && db[lastUser]) ? lastUser : Object.keys(db)[0];
+      if (!targetUser || !db[targetUser]) {
+        banner.classList.add('hidden');
+        return;
+      }
+      const data = normalizePlayerState(db[targetUser].data);
+      document.getElementById('quick-continue-title').textContent = `繼續以「${targetUser}」冒險`;
+      document.getElementById('quick-continue-stats').textContent =
+        `Lv.${data.level} ${getLevelTitle(data.level)} ｜ 目前 ${data.streak} 連勝（最高 ${data.bestStreak} 連勝）｜ 已精熟 ${data.masteredLessons.length} / 10 課`;
+      banner.dataset.username = targetUser;
+      banner.classList.remove('hidden');
+    }
+
+    function quickContinueLastAccount() {
+      const banner = document.getElementById('quick-continue-banner');
+      const targetUser = banner?.dataset?.username;
+      const db = loadAccountsDB();
+      if (!targetUser || !db[targetUser]) return;
+
+      guestUpgradePending = false;
+      currentSessionMode = 'account';
+      currentUsername = targetUser;
+      playerState = normalizePlayerState(db[targetUser].data);
+      setPersistentSessionKeys(targetUser, targetUser);
+
+      hideStartGUI();
+      refreshAllViews();
+      showToast(`⚡ 已一鍵恢復「${targetUser}」的冒險存檔（最高 ${playerState.bestStreak} 連勝）！`, 'success');
+    }
+
+    function showAuthMessage(msg, isError = true) {
+      const box = document.getElementById('auth-message-box');
+      if (!box) {
+        showToast(msg, isError ? 'error' : 'success');
+        return;
+      }
+      box.textContent = msg;
+      box.className = `p-3 rounded-xl text-xs sm:text-sm font-bold border ${
+        isError ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+      }`;
+      box.classList.remove('hidden');
+    }
+
+    function clearAuthMessage() {
+      const box = document.getElementById('auth-message-box');
+      if (box) {
+        box.textContent = '';
+        box.classList.add('hidden');
+      }
+    }
+
+    function hideStartGUI() {
+      const overlay = document.getElementById('start-gui-overlay');
+      if (overlay) overlay.classList.add('hidden');
+    }
+
+    function switchAuthTab(tab) {
+      clearAuthMessage();
+      const loginPanel = document.getElementById('auth-panel-login');
+      const regPanel = document.getElementById('auth-panel-register');
+      const loginBtn = document.getElementById('tab-btn-login');
+      const regBtn = document.getElementById('tab-btn-register');
+
+      if (tab === 'register') {
+        loginPanel.classList.add('hidden');
+        regPanel.classList.remove('hidden');
+        regBtn.className = 'flex-1 py-2 rounded-xl font-black text-xs sm:text-sm bg-[#1E3A5F] text-amber-200 shadow transition';
+        loginBtn.className = 'flex-1 py-2 rounded-xl font-bold text-xs sm:text-sm text-stone-600 hover:bg-stone-200 transition';
+      } else {
+        regPanel.classList.add('hidden');
+        loginPanel.classList.remove('hidden');
+        loginBtn.className = 'flex-1 py-2 rounded-xl font-black text-xs sm:text-sm bg-[#1E3A5F] text-amber-200 shadow transition';
+        regBtn.className = 'flex-1 py-2 rounded-xl font-bold text-xs sm:text-sm text-stone-600 hover:bg-stone-200 transition';
+      }
+    }
+
+    function openUpgradeGuestModal() {
+      openStartGUI(false);
+      guestUpgradePending = true;
+      switchAuthTab('register');
+      const notice = document.getElementById('guest-upgrade-notice');
+      if (notice) notice.classList.remove('hidden');
+    }
+
+    function selectSavedAccountQuickFill(username) {
+      switchAuthTab('login');
+      document.getElementById('login-username').value = username;
+      const pinInput = document.getElementById('login-pin');
+      pinInput.value = '';
+      pinInput.focus();
+      clearAuthMessage();
+    }
+
+    function renderSavedAccountsList() {
+      const container = document.getElementById('saved-accounts-list');
+      if (!container) return;
+      const db = loadAccountsDB();
+      const usernames = Object.keys(db);
+      if (usernames.length === 0) {
+        container.innerHTML = '<span class="text-xs text-stone-400 italic">目前尚無本機存檔帳號，請先建立新帳號或使用訪客模式。</span>';
+        return;
+      }
+      container.innerHTML = usernames.map((name) => {
+        const data = normalizePlayerState(db[name]?.data);
+        const safeName = name.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        return `
+          <button type="button" onclick="selectSavedAccountQuickFill('${safeName}')" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 text-xs font-bold flex items-center gap-1.5 transition">
+            <span>🛡️ ${name}</span>
+            <span class="text-[10px] text-amber-700">(Lv.${data.level}・最高${data.bestStreak}連勝)</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function enterGuestMode() {
+      guestUpgradePending = false;
+      currentSessionMode = 'guest';
+      currentUsername = '訪客勇者';
+      setPersistentSessionKeys('', localStorage.getItem(LAST_USER_KEY) || '');
+      const tempGuest = sessionStorage.getItem('g7_rpg_guest_temp');
+      playerState = tempGuest ? normalizePlayerState(JSON.parse(tempGuest)) : getDefaultPlayerState();
+      hideStartGUI();
+      refreshAllViews();
+      showToast('🎒 已進入「訪客模式」！隨時可點擊上方「註冊保存進度」建立永久帳號。', 'info');
+    }
+
+    function handleAccountRegister() {
+      const username = (document.getElementById('reg-username')?.value || '').trim();
+      const pin = (document.getElementById('reg-pin')?.value || '').trim();
+
+      if (!username) {
+        showAuthMessage('⚠️ 請輸入勇者暱稱／帳號名稱！', true);
+        return;
+      }
+      if (pin.length < 4) {
+        showAuthMessage('⚠️ 請設定至少 4 位數的密碼或 PIN 碼！', true);
+        return;
+      }
+
+      const db = loadAccountsDB();
+      if (db[username]) {
+        showAuthMessage(`⚠️ 帳號「${username}」已經存在！請改用其他暱稱，或切換至「勇者登入」。`, true);
+        return;
+      }
+
+      const initialData = guestUpgradePending ? normalizePlayerState(playerState) : getDefaultPlayerState();
+      db[username] = {
+        pin,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        data: initialData
+      };
+      saveAccountsDB(db);
+
+      currentSessionMode = 'account';
+      currentUsername = username;
+      playerState = initialData;
+      guestUpgradePending = false;
+      setPersistentSessionKeys(username, username);
+
+      hideStartGUI();
+      refreshAllViews();
+      showToast(`🎉 歡迎勇者「${username}」！帳號建立成功，重新整理或重開都會自動記憶！`, 'success');
+    }
+
+    function handleAccountLogin() {
+      const username = (document.getElementById('login-username')?.value || '').trim();
+      const pin = (document.getElementById('login-pin')?.value || '').trim();
+
+      if (!username || !pin) {
+        showAuthMessage('⚠️ 請輸入勇者暱稱與密碼／PIN 碼！', true);
+        return;
+      }
+
+      const db = loadAccountsDB();
+      const account = db[username];
+      if (!account) {
+        showAuthMessage(`❌ 找不到勇者帳號「${username}」，請先建立新帳號或檢查暱稱。`, true);
+        return;
+      }
+      if (account.pin !== pin) {
+        showAuthMessage('❌ 密碼或 PIN 碼錯誤，請重新輸入！', true);
+        return;
+      }
+
+      guestUpgradePending = false;
+      currentSessionMode = 'account';
+      currentUsername = username;
+      playerState = normalizePlayerState(account.data);
+      setPersistentSessionKeys(username, username);
+
+      hideStartGUI();
+      refreshAllViews();
+      showToast(`🔑 歡迎回來，${username}！已恢復 Lv.${playerState.level}（最高 ${playerState.bestStreak} 連勝）存檔！`, 'success');
+    }
+
+    function openStartGUI(isManualSwitch = false) {
+      stopRocketTimers();
+      savePlayerState();
+      const prevAccount = currentSessionMode === 'account' ? currentUsername : (localStorage.getItem(LAST_USER_KEY) || '');
+      if (isManualSwitch) {
+        setPersistentSessionKeys('', prevAccount);
+      }
+      guestUpgradePending = false;
+      const notice = document.getElementById('guest-upgrade-notice');
+      if (notice) notice.classList.add('hidden');
+      clearAuthMessage();
+      const db = loadAccountsDB();
+      renderQuickContinueBanner(db, prevAccount);
+      renderSavedAccountsList();
+      document.getElementById('start-gui-overlay').classList.remove('hidden');
+    }
+
+    function exportSaveFile() {
+      savePlayerState();
+      const payload = {
+        app: 'Grade7_Mandarin_RPG_Study_System',
+        exportedAt: new Date().toISOString(),
+        activeUser: currentSessionMode === 'account' ? currentUsername : '',
+        accountsDB: loadAccountsDB(),
+        guestState: currentSessionMode === 'guest' ? playerState : null
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const label = currentSessionMode === 'account' ? currentUsername : 'guest';
+      a.href = url;
+      a.download = `國七國文RPG存檔_${label}_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('📤 已下載存檔備份 (.json)！', 'success');
+    }
+
+    function triggerImportSaveFile() {
+      const input = document.getElementById('save-file-import-input');
+      if (input) {
+        input.value = '';
+        input.click();
+      }
+    }
+
+    function handleImportSaveFile(event) {
+      const file = event.target?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || typeof parsed.accountsDB !== 'object') {
+            showAuthMessage('❌ 存檔格式不正確，請選擇本系統匯出的 .json 備份檔。', true);
+            return;
+          }
+          const mergedDB = { ...loadAccountsDB(), ...parsed.accountsDB };
+          saveAccountsDB(mergedDB);
+          const importedNames = Object.keys(parsed.accountsDB);
+          const targetUser = (parsed.activeUser && mergedDB[parsed.activeUser]) ? parsed.activeUser : importedNames[0];
+          if (targetUser && mergedDB[targetUser]) {
+            currentSessionMode = 'account';
+            currentUsername = targetUser;
+            playerState = normalizePlayerState(mergedDB[targetUser].data);
+            setPersistentSessionKeys(targetUser, targetUser);
+            hideStartGUI();
+            refreshAllViews();
+            showToast(`📥 成功匯入存檔並登入「${targetUser}」！`, 'success');
+          } else {
+            renderSavedAccountsList();
+            showAuthMessage(`✅ 已匯入 ${importedNames.length} 筆帳號存檔！`, false);
+          }
+        } catch (err) {
+          showAuthMessage('❌ 讀取備份檔案失敗。', true);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // 四、通用洗牌演算法與導覽切換
+    // =========================================================================
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function prepareShuffledQuestion(rawQ) {
+      const indexedOptions = rawQ.options.map((text, idx) => ({
+        text,
+        isCorrect: idx === rawQ.answer
+      }));
+      const shuffled = shuffleArray(indexedOptions);
+      return {
+        ...rawQ,
+        shuffledOptions: shuffled.map((o) => o.text),
+        shuffledAnswer: shuffled.findIndex((o) => o.isCorrect)
+      };
+    }
+
+    function switchMainMode(mode) {
+      stopRocketTimers();
+      const modes = ['study', 'battle', 'streak', 'exam', 'rocket'];
+      modes.forEach((m) => {
+        const sec = document.getElementById(`section-${m}`);
+        const btn = document.getElementById(`nav-mode-${m}`);
+        if (sec) sec.classList.toggle('hidden', m !== mode);
+        if (btn && m !== 'rocket') {
+          btn.className = m === mode
+            ? 'px-4 py-2.5 rounded-xl font-black text-xs sm:text-sm bg-[#1E3A5F] text-amber-200 shadow transition whitespace-nowrap'
+            : 'px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-stone-100 hover:bg-stone-200 text-stone-700 transition whitespace-nowrap';
+        }
+      });
+
+      if (mode === 'battle') {
+        exitBossBattle();
+        renderMonsterLobby();
+      } else if (mode === 'streak') {
+        startStreakQuiz();
+      } else if (mode === 'exam') {
+        resetExamToSetup();
+      } else if (mode === 'rocket') {
+        exitRocketGame();
+        renderRocketReviewCards();
+      }
+    }
+
+    // =========================================================================
+    // 五、課文精讀殿堂（十課完整呈現 + 自訂課文貼上 + 隱藏注音自測）
+    // =========================================================================
+    function toggleAnnotationsVisibility() {
+      hideAnnotations = !hideAnnotations;
+      const btn = document.getElementById('btn-toggle-notes');
+      if (btn) {
+        btn.textContent = hideAnnotations ? '👁️ 顯示注音與註釋提示' : '👁️ 隱藏注音與註釋（自測模式）';
+      }
+      renderLessonDetail();
+    }
+
+    function cycleFontSize() {
+      fontSizeLevel = (fontSizeLevel + 1) % 3;
+      renderLessonDetail();
+    }
+
+    function renderLessonNav() {
+      const nav = document.getElementById('lesson-nav-list');
+      if (!nav) return;
+      nav.innerHTML = LESSONS.map((lesson, idx) => {
+        const isMastered = playerState.masteredLessons.includes(lesson.id);
+        const isActive = idx === currentLessonIdx;
+        return `
+          <button type="button" onclick="selectLesson(${idx})" class="w-full text-left px-3.5 py-2.5 rounded-xl border transition flex items-center justify-between gap-2 ${
+            isActive
+              ? 'bg-[#1E3A5F] text-amber-200 border-amber-400 shadow-md font-black'
+              : 'bg-white hover:bg-amber-50 text-stone-700 border-stone-200 font-bold'
+          }">
+            <div class="truncate">
+              <div class="text-[11px] opacity-80">${lesson.number}</div>
+              <div class="text-xs sm:text-sm truncate">${lesson.title}</div>
+            </div>
+            <span class="text-sm flex-shrink-0">${isMastered ? '✅' : '📖'}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectLesson(idx) {
+      currentLessonIdx = idx;
+      renderLessonNav();
+      renderLessonDetail();
+    }
+
+    function toggleLessonMastered(lessonId) {
+      if (!Array.isArray(playerState.rewardedLessons)) {
+        playerState.rewardedLessons = [...playerState.masteredLessons];
+      }
+      const i = playerState.masteredLessons.indexOf(lessonId);
+      if (i >= 0) {
+        playerState.masteredLessons.splice(i, 1);
+        savePlayerState();
+        showToast('⬜ 已取消標記精熟（本課完成獎勵已領取過，不會重複發放 XP）。', 'info');
+      } else {
+        playerState.masteredLessons.push(lessonId);
+        if (!playerState.rewardedLessons.includes(lessonId)) {
+          playerState.rewardedLessons.push(lessonId);
+          addXP(20);
+          showToast('🎉 首次精熟本課！獲得 +20 XP（每課限領一次）！', 'success');
+        } else {
+          savePlayerState();
+          showToast('✅ 已重新標記為精熟！（本課首次 +20 XP 獎勵已領取過）', 'info');
+        }
+      }
+      renderLessonNav();
+      renderLessonDetail();
+    }
+
+    function saveCustomLessonText(lessonId) {
+      const textarea = document.getElementById(`custom-text-input-${lessonId}`);
+      if (!textarea) return;
+      const val = textarea.value.trim();
+      if (!playerState.customTexts) playerState.customTexts = {};
+      if (val) {
+        playerState.customTexts[lessonId] = val;
+        showToast('💾 已儲存你的本課課文內容！', 'success');
+      } else {
+        delete playerState.customTexts[lessonId];
+        showToast('🗑️ 已恢復預設導讀內容。', 'info');
+      }
+      savePlayerState();
+      renderLessonDetail();
+    }
+
+    function toggleCustomTextEditor(lessonId) {
+      const box = document.getElementById(`custom-editor-box-${lessonId}`);
+      if (box) box.classList.toggle('hidden');
+    }
+
+    function renderLessonDetail() {
+      const container = document.getElementById('lesson-detail-container');
+      if (!container) return;
+      const lesson = LESSONS[currentLessonIdx] || LESSONS[0];
+      const isMastered = playerState.masteredLessons.includes(lesson.id);
+      const customText = playerState.customTexts?.[lesson.id] || '';
+      const fontClasses = ['text-sm sm:text-base', 'text-base sm:text-lg', 'text-lg sm:text-xl'];
+      const textSizeClass = fontClasses[fontSizeLevel];
+
+      container.innerHTML = `
+        <div class="bg-white rounded-3xl border border-stone-200 p-5 sm:p-7 shadow-sm space-y-6">
+          <!-- 標題列 -->
+          <div class="flex flex-wrap items-start justify-between gap-3 border-b border-stone-100 pb-4">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap mb-1.5">
+                <span class="px-3 py-0.5 rounded-full bg-amber-100 text-amber-900 text-xs font-black">${lesson.number}</span>
+                <span class="text-xs font-bold text-stone-500">${lesson.author}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${lesson.isFullText || customText ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-blue-800'}">
+                  ${customText ? '✍️ 已自訂完整課文' : (lesson.isFullText ? '📜 完整課文收錄' : '📖 逐段結構導讀')}
+                </span>
+              </div>
+              <h2 class="text-2xl sm:text-3xl font-black text-[#1E3A5F] font-serif-tc">${lesson.title}</h2>
+            </div>
+
+            <div class="flex items-center gap-2 flex-wrap">
+              <button type="button" onclick="toggleCustomTextEditor('${lesson.id}')" class="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-xs border border-stone-300 transition">
+                ✍️ 貼上 / 編輯本課課文
+              </button>
+              <button type="button" onclick="toggleLessonMastered('${lesson.id}')" class="px-4 py-2 rounded-xl font-black text-xs sm:text-sm border transition ${
+                isMastered ? 'bg-emerald-600 text-white border-emerald-500 shadow' : 'bg-amber-50 hover:bg-emerald-50 text-amber-950 border-amber-300'
+              }">
+                ${isMastered ? '✅ 已精熟本課' : '⬜ 標記為已精熟'}
+              </button>
+            </div>
+          </div>
+
+          <!-- 可折疊的自訂課文貼上區 -->
+          <div id="custom-editor-box-${lesson.id}" class="hidden p-4 rounded-2xl bg-blue-50/70 border border-blue-200 space-y-2.5">
+            <div class="text-xs font-black text-[#1E3A5F]">✍️ 貼上手邊課本的完整課文（儲存後將直接顯示於下方課文區並永久保存於帳號中）：</div>
+            <textarea id="custom-text-input-${lesson.id}" rows="5" placeholder="在此貼上本課完整課文文字（留空並儲存可恢復系統預設內容）..." class="w-full p-3 rounded-xl border border-blue-300 text-sm font-serif-tc focus:outline-none focus:border-[#1E3A5F]">${customText}</textarea>
+            <div class="flex justify-end gap-2">
+              <button type="button" onclick="toggleCustomTextEditor('${lesson.id}')" class="px-3 py-1.5 rounded-lg bg-white text-stone-600 text-xs font-bold border border-stone-300">取消</button>
+              <button type="button" onclick="saveCustomLessonText('${lesson.id}')" class="px-4 py-1.5 rounded-lg bg-[#1E3A5F] text-amber-200 text-xs font-black shadow">💾 儲存課文</button>
+            </div>
+          </div>
+
+          <!-- 閱讀小叮嚀 -->
+          <div class="p-4 rounded-2xl bg-amber-50/90 border border-amber-200 text-xs sm:text-sm text-amber-950 leading-relaxed">
+            <strong>💡 課本閱讀小叮嚀：</strong>${lesson.readingTip}
+          </div>
+
+          <!-- 課文與段落內容 -->
+          <div class="space-y-3">
+            <h3 class="text-base font-black text-[#1E3A5F] flex items-center gap-2">
+              <span>📜 課文內容與分段解析</span>
+            </h3>
+            ${customText ? `
+              <div class="p-5 rounded-2xl bg-stone-50 border border-stone-200 font-serif-tc ${textSizeClass} leading-loose whitespace-pre-line text-stone-900">${customText}</div>
+            ` : `
+              <div class="space-y-3">
+                ${lesson.paragraphs.map((p) => `
+                  <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200/80 font-serif-tc ${textSizeClass} leading-loose text-stone-900 whitespace-pre-line">${p}</div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+
+          <!-- 原版注音與字義註釋 -->
+          <div class="space-y-3">
+            <h3 class="text-base font-black text-[#1E3A5F] flex items-center justify-between">
+              <span>🔍 課本重點注音與字義註釋</span>
+              ${hideAnnotations ? '<span class="text-xs text-rose-600 font-bold">（目前為自測隱藏模式，點擊上方按鈕可顯示）</span>' : ''}
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${lesson.annotations.map((note) => `
+                <div class="p-3.5 rounded-2xl bg-white border border-stone-200 shadow-2xs">
+                  <div class="flex items-center gap-2 mb-1">
+                    <span class="font-black text-base text-[#1E3A5F] font-serif-tc">${note.word}</span>
+                    <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-950 text-xs font-bold ${hideAnnotations ? 'blur-xs select-none' : ''}">${note.zhuyin}</span>
+                  </div>
+                  <p class="text-xs sm:text-sm text-stone-700 leading-relaxed ${hideAnnotations ? 'blur-xs select-none' : ''}">${note.meaning}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- 修辭與譬喻深度解析 -->
+          <div class="space-y-3">
+            <h3 class="text-base font-black text-[#1E3A5F]">✨ 譬喻與重點修辭深度解析</h3>
+            <div class="space-y-2.5">
+              ${lesson.rhetoric.map((r) => `
+                <div class="p-4 rounded-2xl bg-indigo-50/60 border border-indigo-200/80 space-y-1.5">
+                  <span class="inline-block px-2.5 py-0.5 rounded-full bg-indigo-700 text-white text-xs font-black">${r.type}</span>
+                  <div class="text-xs sm:text-sm font-bold text-indigo-950 font-serif-tc">${r.quote}</div>
+                  <p class="text-xs sm:text-sm text-stone-700 leading-relaxed">${r.analysis}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function startLessonStreakTrial() {
+      const lesson = LESSONS[currentLessonIdx] || LESSONS[0];
+      switchMainMode('streak');
+      const filter = document.getElementById('streak-lesson-filter');
+      if (filter) {
+        filter.value = lesson.id;
+        startStreakQuiz();
+      }
+    }
+
+    // =========================================================================
+    // 六、打怪冒險模式
+    // =========================================================================
+    let activeBoss = null;
+    let playerBattleHP = 100;
+    let bossBattleHP = 100;
+    let bossQueue = [];
+    let currentBossQ = null;
+
+    function renderMonsterLobby() {
+      const medalWall = document.getElementById('medal-wall-grid');
+      if (medalWall) {
+        medalWall.innerHTML = MONSTERS.map((m) => {
+          const unlocked = playerState.medals.includes(m.id);
+          return `
+            <div class="p-3 rounded-2xl border text-center ${unlocked ? 'bg-amber-50 border-amber-300 shadow-xs' : 'bg-stone-50 border-stone-200 opacity-50'}">
+              <div class="text-2xl mb-1">${unlocked ? m.icon : '🔒'}</div>
+              <div class="text-xs font-black ${unlocked ? 'text-amber-900' : 'text-stone-500'}">${unlocked ? m.badge : '尚未解鎖'}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const lobby = document.getElementById('monster-lobby-grid');
+      if (!lobby) return;
+      lobby.innerHTML = MONSTERS.map((m, idx) => {
+        const defeated = playerState.medals.includes(m.id);
+        return `
+          <div class="bg-white rounded-2xl border ${defeated ? 'border-amber-300' : 'border-stone-200'} p-5 shadow-xs flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-4xl">${m.icon}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${defeated ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                  ${defeated ? '🏅 已討伐' : 'HP 100'}
+                </span>
+              </div>
+              <h3 class="text-lg font-black text-[#1E3A5F] mt-2">${m.name}</h3>
+              <p class="text-xs text-stone-600 mt-1 leading-relaxed">${m.desc}</p>
+            </div>
+            <button type="button" onclick="startBossBattle(${idx})" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#1E3A5F] to-blue-700 hover:from-blue-900 hover:to-blue-600 text-amber-200 font-black text-xs sm:text-sm shadow transition">
+              ⚔️ 進入決戰舞台
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function startBossBattle(monsterIdx) {
+      activeBoss = MONSTERS[monsterIdx];
+      if (!activeBoss) return;
+      playerBattleHP = 100;
+      bossBattleHP = 100;
+
+      const pool = QUESTION_BANK.filter((q) => activeBoss.lessons.includes(q.lessonId));
+      bossQueue = shuffleArray(pool.length > 0 ? pool : QUESTION_BANK);
+
+      document.getElementById('battle-lobby-view').classList.add('hidden');
+      document.getElementById('battle-arena-view').classList.remove('hidden');
+      document.getElementById('battle-stage-title').textContent = `⚔️ 討伐戰：${activeBoss.name}`;
+      document.getElementById('battle-player-name').textContent = currentUsername || '文豪勇者';
+      document.getElementById('battle-boss-icon').textContent = activeBoss.icon;
+      document.getElementById('battle-boss-name').textContent = activeBoss.name;
+
+      updateBattleHPUI();
+      nextBossQuestion();
+    }
+
+    function exitBossBattle() {
+      document.getElementById('battle-arena-view').classList.add('hidden');
+      document.getElementById('battle-lobby-view').classList.remove('hidden');
+      renderMonsterLobby();
+    }
+
+    function updateBattleHPUI() {
+      document.getElementById('battle-player-hp').textContent = Math.max(0, playerBattleHP);
+      document.getElementById('battle-player-hp-bar').style.width = `${Math.max(0, playerBattleHP)}%`;
+      document.getElementById('battle-boss-hp').textContent = Math.max(0, bossBattleHP);
+      document.getElementById('battle-boss-hp-bar').style.width = `${Math.max(0, bossBattleHP)}%`;
+    }
+
+    function nextBossQuestion() {
+      if (bossQueue.length === 0) {
+        const pool = QUESTION_BANK.filter((q) => activeBoss.lessons.includes(q.lessonId));
+        bossQueue = shuffleArray(pool.length > 0 ? pool : QUESTION_BANK);
+      }
+      currentBossQ = prepareShuffledQuestion(bossQueue.pop());
+
+      document.getElementById('battle-q-tag').textContent = currentBossQ.tag;
+      document.getElementById('battle-q-text').textContent = currentBossQ.q;
+      document.getElementById('battle-feedback-box').classList.add('hidden');
+      document.getElementById('battle-next-wrap').classList.add('hidden');
+
+      const grid = document.getElementById('battle-options-grid');
+      grid.innerHTML = currentBossQ.shuffledOptions.map((opt, idx) => `
+        <button type="button" onclick="handleBossAnswer(${idx})" class="battle-opt-btn text-left p-3.5 rounded-xl bg-slate-700 hover:bg-slate-600 border border-slate-600 text-xs sm:text-sm font-bold transition">
+          ${String.fromCharCode(65 + idx)}. ${opt}
+        </button>
+      `).join('');
+    }
+
+    function handleBossAnswer(selectedIdx) {
+      const btns = document.querySelectorAll('.battle-opt-btn');
+      btns.forEach((b) => (b.disabled = true));
+
+      const isCorrect = selectedIdx === currentBossQ.shuffledAnswer;
+      const fb = document.getElementById('battle-feedback-box');
+      fb.classList.remove('hidden');
+
+      btns.forEach((b, idx) => {
+        if (idx === currentBossQ.shuffledAnswer) {
+          b.className = 'battle-opt-btn text-left p-3.5 rounded-xl bg-emerald-700 border-2 border-emerald-400 text-white text-xs sm:text-sm font-black';
+        } else if (idx === selectedIdx && !isCorrect) {
+          b.className = 'battle-opt-btn text-left p-3.5 rounded-xl bg-rose-800 border-2 border-rose-400 text-white text-xs sm:text-sm font-bold';
+        }
+      });
+
+      if (isCorrect) {
+        bossBattleHP -= 25;
+        playerState.streak += 1;
+        if (playerState.streak > playerState.bestStreak) playerState.bestStreak = playerState.streak;
+        addXP(15);
+
+        const bossCard = document.getElementById('boss-battle-card');
+        bossCard.classList.remove('animate-shake');
+        void bossCard.offsetWidth;
+        bossCard.classList.add('animate-shake');
+
+        fb.className = 'p-4 rounded-xl bg-emerald-950/90 border border-emerald-400 text-emerald-100 text-xs sm:text-sm leading-relaxed';
+        fb.innerHTML = `<strong>💥 會心一擊！對魔王造成 25 點傷害！</strong><br>${currentBossQ.explain}`;
+      } else {
+        playerBattleHP -= 25;
+        playerState.streak = 0;
+        savePlayerState();
+
+        const pCard = document.getElementById('player-battle-card');
+        pCard.classList.remove('animate-shake');
+        void pCard.offsetWidth;
+        pCard.classList.add('animate-shake');
+
+        fb.className = 'p-4 rounded-xl bg-rose-950/90 border border-rose-400 text-rose-100 text-xs sm:text-sm leading-relaxed';
+        fb.innerHTML = `<strong>💢 遭到魔王反擊！損失 25 HP（連勝歸零）！</strong><br>${currentBossQ.explain}`;
+      }
+
+      updateBattleHPUI();
+
+      if (bossBattleHP <= 0) {
+        playerState.kills += 1;
+        if (!playerState.medals.includes(activeBoss.id)) {
+          playerState.medals.push(activeBoss.id);
+        }
+        addXP(50);
+        fb.innerHTML += `<div class="mt-3 p-3 rounded-xl bg-amber-400 text-slate-950 font-black">🏆 討伐成功！獲得「${activeBoss.badge}」與 +50 XP！</div>`;
+        const nextBtn = document.getElementById('battle-next-wrap');
+        nextBtn.classList.remove('hidden');
+        nextBtn.innerHTML = `<button type="button" onclick="exitBossBattle()" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm shadow">凱旋返回大廳 ➔</button>`;
+      } else if (playerBattleHP <= 0) {
+        fb.innerHTML += `<div class="mt-3 p-3 rounded-xl bg-rose-600 text-white font-black">💀 勇者體力耗盡！請複習課文後再次挑戰！</div>`;
+        const nextBtn = document.getElementById('battle-next-wrap');
+        nextBtn.classList.remove('hidden');
+        nextBtn.innerHTML = `<button type="button" onclick="exitBossBattle()" class="px-5 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-sm">返回大廳整頓</button>`;
+      } else {
+        const nextBtn = document.getElementById('battle-next-wrap');
+        nextBtn.classList.remove('hidden');
+        nextBtn.innerHTML = `<button type="button" onclick="nextBossQuestion()" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm shadow">下一回合 ➔</button>`;
+      }
+    }
+
+    // =========================================================================
+    // 七、5題連勝地獄試煉（答錯 1 題立即歸零）
+    // =========================================================================
+    let streakRoundCount = 0;
+    let streakPool = [];
+    let currentStreakQ = null;
+
+    function initStreakFilterDropdown() {
+      const sel = document.getElementById('streak-lesson-filter');
+      if (!sel) return;
+      LESSONS.forEach((l) => {
+        const opt = document.createElement('option');
+        opt.value = l.id;
+        opt.textContent = `專練：${l.number}〈${l.title}〉`;
+        sel.appendChild(opt);
+      });
+    }
+
+    function startStreakQuiz() {
+      streakRoundCount = 0;
+      const filterVal = document.getElementById('streak-lesson-filter')?.value || 'all';
+      const filtered = filterVal === 'all'
+        ? QUESTION_BANK
+        : QUESTION_BANK.filter((q) => q.lessonId === filterVal);
+      streakPool = shuffleArray(filtered.length > 0 ? filtered : QUESTION_BANK);
+      renderStreakDots();
+      nextStreakQuestion();
+    }
+
+    function renderStreakDots() {
+      document.getElementById('streak-progress-num').textContent = streakRoundCount;
+      const dots = document.getElementById('streak-dots');
+      if (!dots) return;
+      dots.innerHTML = [1, 2, 3, 4, 5].map((n) => `
+        <div class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-black border ${
+          n <= streakRoundCount
+            ? 'bg-emerald-500 text-white border-emerald-400 shadow'
+            : 'bg-stone-100 text-stone-400 border-stone-300'
+        }">${n <= streakRoundCount ? '🔥' : n}</div>
+      `).join('');
+    }
+
+    function nextStreakQuestion() {
+      if (streakPool.length === 0) {
+        const filterVal = document.getElementById('streak-lesson-filter')?.value || 'all';
+        const filtered = filterVal === 'all' ? QUESTION_BANK : QUESTION_BANK.filter((q) => q.lessonId === filterVal);
+        streakPool = shuffleArray(filtered);
+      }
+      currentStreakQ = prepareShuffledQuestion(streakPool.pop());
+
+      document.getElementById('streak-q-tag').textContent = currentStreakQ.tag;
+      document.getElementById('streak-q-text').textContent = currentStreakQ.q;
+      document.getElementById('streak-feedback-box').classList.add('hidden');
+      document.getElementById('streak-next-wrap').classList.add('hidden');
+
+      const grid = document.getElementById('streak-options-grid');
+      grid.innerHTML = currentStreakQ.shuffledOptions.map((opt, idx) => `
+        <button type="button" onclick="handleStreakAnswer(${idx})" class="streak-opt-btn text-left p-3.5 rounded-xl bg-white hover:bg-blue-50 border-2 border-stone-200 text-xs sm:text-sm font-bold text-stone-800 transition">
+          ${String.fromCharCode(65 + idx)}. ${opt}
+        </button>
+      `).join('');
+    }
+
+    function handleStreakAnswer(selectedIdx) {
+      const btns = document.querySelectorAll('.streak-opt-btn');
+      btns.forEach((b) => (b.disabled = true));
+
+      const isCorrect = selectedIdx === currentStreakQ.shuffledAnswer;
+      const fb = document.getElementById('streak-feedback-box');
+      fb.classList.remove('hidden');
+
+      btns.forEach((b, idx) => {
+        if (idx === currentStreakQ.shuffledAnswer) {
+          b.className = 'streak-opt-btn text-left p-3.5 rounded-xl bg-emerald-100 border-2 border-emerald-500 text-emerald-950 text-xs sm:text-sm font-black';
+        } else if (idx === selectedIdx && !isCorrect) {
+          b.className = 'streak-opt-btn text-left p-3.5 rounded-xl bg-rose-100 border-2 border-rose-500 text-rose-950 text-xs sm:text-sm font-bold';
+        }
+      });
+
+      const nextWrap = document.getElementById('streak-next-wrap');
+      nextWrap.classList.remove('hidden');
+
+      if (isCorrect) {
+        streakRoundCount += 1;
+        playerState.streak += 1;
+        if (playerState.streak > playerState.bestStreak) playerState.bestStreak = playerState.streak;
+        addXP(20);
+        renderStreakDots();
+
+        if (streakRoundCount >= 5) {
+          addXP(100);
+          fb.className = 'p-4 rounded-xl bg-amber-100 border-2 border-amber-400 text-amber-950 text-xs sm:text-sm leading-relaxed';
+          fb.innerHTML = `<strong>🏆 恭喜完成 5 題連勝地獄試煉！額外獲得 +100 XP！</strong><br>${currentStreakQ.explain}`;
+          nextWrap.innerHTML = `<button type="button" onclick="startStreakQuiz()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm shadow">🔥 再挑戰新一輪 5 連勝</button>`;
+        } else {
+          fb.className = 'p-4 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-950 text-xs sm:text-sm leading-relaxed';
+          fb.innerHTML = `<strong>✅ 答對了！目前本輪已連勝 ${streakRoundCount} 題！</strong><br>${currentStreakQ.explain}`;
+          nextWrap.innerHTML = `<button type="button" onclick="nextStreakQuestion()" class="px-5 py-2.5 rounded-xl bg-[#1E3A5F] hover:bg-blue-800 text-amber-200 font-black text-sm shadow">繼續第 ${streakRoundCount + 1} 題 ➔</button>`;
+        }
+      } else {
+        streakRoundCount = 0;
+        playerState.streak = 0;
+        savePlayerState();
+        renderStreakDots();
+
+        fb.className = 'p-4 rounded-xl bg-rose-50 border-2 border-rose-400 text-rose-950 text-xs sm:text-sm leading-relaxed';
+        fb.innerHTML = `<strong>💥 答錯了！5題連勝挑戰失敗，連勝紀錄已立刻歸 0！</strong><br>${currentStreakQ.explain}`;
+        nextWrap.innerHTML = `<button type="button" onclick="startStreakQuiz()" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-sm shadow">🔄 從第 1 題重新挑戰</button>`;
+      }
+    }
+
+    // =========================================================================
+    // 八、會考仿真測驗
+    // =========================================================================
+    let examQuestions = [];
+    let examCurrentIdx = 0;
+    let examCorrectCount = 0;
+    let examWrongRecords = [];
+
+    function resetExamToSetup() {
+      document.getElementById('exam-setup-view').classList.remove('hidden');
+      document.getElementById('exam-running-view').classList.add('hidden');
+      document.getElementById('exam-result-view').classList.add('hidden');
+    }
+
+    function startMockExam(count) {
+      examQuestions = shuffleArray(QUESTION_BANK).slice(0, count).map(prepareShuffledQuestion);
+      examCurrentIdx = 0;
+      examCorrectCount = 0;
+      examWrongRecords = [];
+
+      document.getElementById('exam-setup-view').classList.add('hidden');
+      document.getElementById('exam-result-view').classList.add('hidden');
+      document.getElementById('exam-running-view').classList.remove('hidden');
+      document.getElementById('exam-q-total').textContent = examQuestions.length;
+
+      renderExamQuestion();
+    }
+
+    function renderExamQuestion() {
+      const qObj = examQuestions[examCurrentIdx];
+      document.getElementById('exam-q-num').textContent = examCurrentIdx + 1;
+      document.getElementById('exam-q-tag').textContent = qObj.tag;
+      document.getElementById('exam-q-text').textContent = qObj.q;
+      document.getElementById('exam-feedback-box').classList.add('hidden');
+      document.getElementById('exam-next-wrap').classList.add('hidden');
+
+      const grid = document.getElementById('exam-options-grid');
+      grid.innerHTML = qObj.shuffledOptions.map((opt, idx) => `
+        <button type="button" onclick="handleExamAnswer(${idx})" class="exam-opt-btn text-left p-3.5 rounded-xl bg-stone-50 hover:bg-blue-50 border-2 border-stone-200 text-xs sm:text-sm font-bold text-stone-800 transition">
+          ${String.fromCharCode(65 + idx)}. ${opt}
+        </button>
+      `).join('');
+    }
+
+    function handleExamAnswer(selectedIdx) {
+      const btns = document.querySelectorAll('.exam-opt-btn');
+      btns.forEach((b) => (b.disabled = true));
+
+      const qObj = examQuestions[examCurrentIdx];
+      const isCorrect = selectedIdx === qObj.shuffledAnswer;
+      const fb = document.getElementById('exam-feedback-box');
+      fb.classList.remove('hidden');
+
+      btns.forEach((b, idx) => {
+        if (idx === qObj.shuffledAnswer) {
+          b.className = 'exam-opt-btn text-left p-3.5 rounded-xl bg-emerald-100 border-2 border-emerald-500 text-emerald-950 text-xs sm:text-sm font-black';
+        } else if (idx === selectedIdx && !isCorrect) {
+          b.className = 'exam-opt-btn text-left p-3.5 rounded-xl bg-rose-100 border-2 border-rose-500 text-rose-950 text-xs sm:text-sm font-bold';
+        }
+      });
+
+      if (isCorrect) {
+        examCorrectCount += 1;
+        addXP(10);
+        fb.className = 'p-4 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-950 text-xs sm:text-sm';
+        fb.innerHTML = `<strong>✅ 正確！</strong> ${qObj.explain}`;
+      } else {
+        examWrongRecords.push({
+          q: qObj.q,
+          tag: qObj.tag,
+          yourAns: qObj.shuffledOptions[selectedIdx],
+          correctAns: qObj.shuffledOptions[qObj.shuffledAnswer],
+          explain: qObj.explain
+        });
+        fb.className = 'p-4 rounded-xl bg-rose-50 border border-rose-300 text-rose-950 text-xs sm:text-sm';
+        fb.innerHTML = `<strong>❌ 答錯了！</strong> ${qObj.explain}`;
+      }
+
+      document.getElementById('exam-next-wrap').classList.remove('hidden');
+    }
+
+    function nextExamQuestion() {
+      examCurrentIdx += 1;
+      if (examCurrentIdx >= examQuestions.length) {
+        finishMockExam();
+      } else {
+        renderExamQuestion();
+      }
+    }
+
+    function finishMockExam() {
+      document.getElementById('exam-running-view').classList.add('hidden');
+      document.getElementById('exam-result-view').classList.remove('hidden');
+
+      const score = Math.round((examCorrectCount / examQuestions.length) * 100);
+      document.getElementById('exam-final-score').textContent = score;
+      document.getElementById('exam-score-summary').textContent = `共 ${examQuestions.length} 題，答對 ${examCorrectCount} 題，答錯 ${examWrongRecords.length} 題。`;
+
+      let grade = '待加強 C';
+      if (score >= 95) grade = '精熟 A++（文豪級）';
+      else if (score >= 85) grade = '精熟 A+';
+      else if (score >= 75) grade = '基礎 B++';
+      else if (score >= 60) grade = '基礎 B';
+      document.getElementById('exam-grade-badge').textContent = `會考等級評定：${grade}`;
+
+      const wrongList = document.getElementById('exam-wrong-list');
+      if (examWrongRecords.length === 0) {
+        wrongList.innerHTML = '<div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-bold text-center">🎉 太神啦！全卷滿分零錯題！</div>';
+      } else {
+        wrongList.innerHTML = examWrongRecords.map((w, i) => `
+          <div class="p-4 rounded-2xl bg-rose-50/70 border border-rose-200 text-xs sm:text-sm space-y-1">
+            <div class="font-bold text-rose-800">${i + 1}. [${w.tag}] ${w.q}</div>
+            <div class="text-rose-600">你的答案：${w.yourAns} ｜ <strong class="text-emerald-700">正確答案：${w.correctAns}</strong></div>
+            <div class="text-stone-700">💡 解析：${w.explain}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    // =========================================================================
+    // 九、🚀 火箭衝刺賽（先複習再出發 + 單人打AI 1火箭 / 雙人分屏 2火箭）
+    // =========================================================================
+    let rocketCountdownTimer = null;
+    let rocketBotTimer = null;
+    let rocketTimeLeft = 60;
+    let rocketGameActive = false;
+    let rocketMode = 'bot'; // 'bot' | '2p'
+    let p1Layer = 0;
+    let p2Layer = 0; // bot or player 2
+    let p1CurrentQ = null;
+    let p2CurrentQ = null;
+    let rocketQuestionPool = [];
+
+    function initRocketScopeDropdown() {
+      const sel = document.getElementById('rocket-scope-select');
+      if (!sel) return;
+      LESSONS.forEach((l) => {
+        const opt = document.createElement('option');
+        opt.value = l.id;
+        opt.textContent = `單課衝刺：${l.number}〈${l.title}〉`;
+        sel.appendChild(opt);
+      });
+    }
+
+    function toggleRocketModeOptions() {
+      const mode = document.getElementById('rocket-mode-select')?.value || 'bot';
+      document.getElementById('rocket-bot-diff-wrap').classList.toggle('hidden', mode !== 'bot');
+      document.getElementById('rocket-2p-flip-wrap').classList.toggle('hidden', mode !== '2p');
+    }
+
+    function getFilteredRocketLessons() {
+      const scope = document.getElementById('rocket-scope-select')?.value || 'all';
+      if (scope === 'first5') return LESSONS.slice(0, 5);
+      if (scope === 'last5') return LESSONS.slice(5, 10);
+      if (scope === 'all') return LESSONS;
+      return LESSONS.filter((l) => l.id === scope);
+    }
+
+    function renderRocketReviewCards() {
+      const box = document.getElementById('rocket-review-cards');
+      if (!box) return;
+      const targetLessons = getFilteredRocketLessons();
+      box.innerHTML = targetLessons.map((l) => `
+        <div class="p-3.5 rounded-2xl bg-slate-800/90 border border-indigo-400/30 text-xs space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-black text-amber-300">${l.number}〈${l.title}〉</span>
+            <span class="text-[10px] text-indigo-200">${l.author.split('（')[0]}</span>
+          </div>
+          <p class="text-slate-200 leading-relaxed">${l.readingTip}</p>
+          <div class="text-[11px] text-emerald-300">
+            重點字詞：${l.annotations.slice(0, 3).map((a) => `${a.word}(${a.zhuyin})`).join('、')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function stopRocketTimers() {
+      rocketGameActive = false;
+      if (rocketCountdownTimer) {
+        clearInterval(rocketCountdownTimer);
+        rocketCountdownTimer = null;
+      }
+      if (rocketBotTimer) {
+        clearInterval(rocketBotTimer);
+        rocketBotTimer = null;
+      }
+    }
+
+    function exitRocketGame() {
+      stopRocketTimers();
+      document.getElementById('rocket-arena-view').classList.add('hidden');
+      document.getElementById('rocket-setup-view').classList.remove('hidden');
+    }
+
+    function closeRocketResultAndRestart() {
+      document.getElementById('rocket-result-modal').classList.add('hidden');
+      launchRocketGame();
+    }
+
+    function closeRocketResultAndExit() {
+      document.getElementById('rocket-result-modal').classList.add('hidden');
+      exitRocketGame();
+    }
+
+    function getRandomRocketQuestion() {
+      if (rocketQuestionPool.length === 0) {
+        const targetIds = getFilteredRocketLessons().map((l) => l.id);
+        const filtered = QUESTION_BANK.filter((q) => targetIds.includes(q.lessonId));
+        rocketQuestionPool = shuffleArray(filtered.length > 0 ? filtered : QUESTION_BANK);
+      }
+      return prepareShuffledQuestion(rocketQuestionPool.pop());
+    }
+
+    function launchRocketGame() {
+      stopRocketTimers();
+      rocketMode = document.getElementById('rocket-mode-select')?.value || 'bot';
+      const flipP2 = document.getElementById('rocket-flip-p2')?.checked || false;
+      const botSpeed = parseInt(document.getElementById('rocket-bot-speed')?.value || '3800', 10);
+
+      p1Layer = 0;
+      p2Layer = 0;
+      rocketTimeLeft = 60;
+      rocketQuestionPool = [];
+      rocketGameActive = true;
+
+      document.getElementById('rocket-setup-view').classList.add('hidden');
+      document.getElementById('rocket-arena-view').classList.remove('hidden');
+      document.getElementById('rocket-mode-badge').textContent =
+        rocketMode === 'bot'
+          ? '🤖 單人模式（單畫面・1台火箭・W/A/S/D 答題）'
+          : '👥 雙人對決（螢幕切半・P1: W/A/S/D ｜ P2: 1/2/3/4）';
+      updateRocketTimerUI();
+
+      const playfield = document.getElementById('rocket-playfield');
+      if (rocketMode === 'bot') {
+        // 單人打 AI：只有 1 個畫面、1 台火箭 + 側邊 AI 高度監測條
+        playfield.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+            <!-- 左側單一火箭發射井 (只有 1 台火箭) -->
+            <div class="lg:col-span-4 bg-gradient-to-b from-indigo-950 via-slate-900 to-slate-950 rounded-2xl border border-indigo-400/40 p-4 flex flex-col justify-between min-h-[320px]">
+              <div class="flex items-center justify-between text-xs font-bold mb-2">
+                <span class="text-amber-300">🚀 你的火箭：第 <strong id="p1-layer-num" class="text-lg">0</strong> / 20 層</span>
+                <span class="text-rose-300">🤖 AI 電腦：第 <strong id="p2-layer-num" class="text-sm">0</strong> / 20 層</span>
+              </div>
+
+              <!-- 太空軌道（僅顯示 1 台你的火箭） -->
+              <div class="relative flex-1 bg-slate-950/80 rounded-xl border border-slate-700 overflow-hidden my-1 min-h-[220px]">
+                <div class="absolute top-2 inset-x-0 text-center text-[10px] font-black text-amber-300 border-b border-dashed border-amber-400/50 pb-1">
+                  🏁 第 20 層太空站終點線
+                </div>
+                <div class="absolute top-1/2 inset-x-0 border-t border-dashed border-slate-700 text-[10px] text-slate-500 pl-2">10 層</div>
+                <!-- 單一火箭 -->
+                <div id="p1-rocket-sprite" class="rocket-transition absolute left-1/2 -translate-x-1/2 text-4xl drop-shadow-lg" style="bottom: 4%;">
+                  🚀
+                </div>
+              </div>
+
+              <!-- AI 電腦高度進度條 -->
+              <div class="mt-2">
+                <div class="flex justify-between text-[11px] text-rose-200 font-bold mb-1">
+                  <span>🤖 AI 電腦高度監測</span>
+                  <span id="bot-progress-pct">0%</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                  <div id="bot-layer-bar" class="h-full bg-rose-500 transition-all duration-300" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 右側答題控制台 -->
+            <div class="lg:col-span-8 bg-slate-900 rounded-2xl border border-slate-700 p-4 sm:p-6 flex flex-col justify-between space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span id="p1-q-tag" class="px-2.5 py-1 rounded-full bg-indigo-900 text-indigo-200 text-xs font-bold">題目</span>
+                <span class="px-2.5 py-1 rounded-lg bg-slate-800 border border-sky-400/40 text-sky-300 text-xs font-black">⌨️ 鍵盤控制：W(1) ・ A(2) ・ S(3) ・ D(4)</span>
+                <span id="p1-status-toast" class="text-xs font-black text-amber-300">答對 +1 層 ｜ 答錯 -2 層</span>
+              </div>
+              <p id="p1-q-text" class="text-base sm:text-xl font-bold text-white leading-relaxed"></p>
+              <div id="p1-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            </div>
+          </div>
+        `;
+      } else {
+        // 雙人同機對決：電腦版預設左右並排（不翻轉），玩家1用 W/A/S/D，玩家2用 1/2/3/4
+        playfield.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- 玩家 1 獨立半屏（左側，W/A/S/D 控制） -->
+            <div id="p1-split-screen" class="bg-gradient-to-b from-sky-950/90 to-slate-900 rounded-2xl border-2 border-sky-400/60 p-3.5 sm:p-4 flex flex-col gap-3">
+              <div class="flex items-center justify-between border-b border-sky-400/30 pb-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-sm font-black text-sky-200">🔵 玩家 1（藍星號）</span>
+                  <span class="px-2 py-0.5 rounded bg-sky-900 border border-sky-400/40 text-[10px] font-black text-sky-200">⌨️ W / A / S / D</span>
+                </div>
+                <span class="text-xs font-black text-amber-300">高度：<strong id="p1-layer-num" class="text-base">0</strong> / 20 層</span>
+              </div>
+              <div class="grid grid-cols-12 gap-3 items-stretch">
+                <!-- P1 專屬火箭軌道 -->
+                <div class="col-span-3 relative bg-slate-950 rounded-xl border border-sky-500/40 min-h-[210px] overflow-hidden">
+                  <div class="absolute top-1 inset-x-0 text-center text-[9px] font-black text-amber-300 border-b border-dashed border-amber-400/50">20層</div>
+                  <div id="p1-rocket-sprite" class="rocket-transition absolute left-1/2 -translate-x-1/2 text-3xl" style="bottom: 4%;">🚀</div>
+                </div>
+                <!-- P1 專屬題目區 -->
+                <div class="col-span-9 flex flex-col justify-between space-y-2.5">
+                  <div class="flex items-center justify-between text-[11px]">
+                    <span id="p1-q-tag" class="text-sky-300 font-bold">題目</span>
+                    <span id="p1-status-toast" class="text-amber-300 font-black">+1層 / -2層</span>
+                  </div>
+                  <p id="p1-q-text" class="text-xs sm:text-sm font-bold text-white leading-snug"></p>
+                  <div id="p1-options-grid" class="grid grid-cols-1 gap-2"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 玩家 2 獨立半屏（右側，1/2/3/4 控制；若勾選手機面對面翻轉則旋轉 180 度） -->
+            <div id="p2-split-screen" class="${flipP2 ? 'flip-180' : ''} bg-gradient-to-b from-purple-950/90 to-slate-900 rounded-2xl border-2 border-purple-400/60 p-3.5 sm:p-4 flex flex-col gap-3">
+              <div class="flex items-center justify-between border-b border-purple-400/30 pb-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-sm font-black text-purple-200">🟣 玩家 2（紫焰號）</span>
+                  <span class="px-2 py-0.5 rounded bg-purple-900 border border-purple-400/40 text-[10px] font-black text-purple-200">⌨️ 1 / 2 / 3 / 4</span>
+                </div>
+                <span class="text-xs font-black text-amber-300">高度：<strong id="p2-layer-num" class="text-base">0</strong> / 20 層</span>
+              </div>
+              <div class="grid grid-cols-12 gap-3 items-stretch">
+                <!-- P2 專屬火箭軌道 -->
+                <div class="col-span-3 relative bg-slate-950 rounded-xl border border-purple-500/40 min-h-[210px] overflow-hidden">
+                  <div class="absolute top-1 inset-x-0 text-center text-[9px] font-black text-amber-300 border-b border-dashed border-amber-400/50">20層</div>
+                  <div id="p2-rocket-sprite" class="rocket-transition absolute left-1/2 -translate-x-1/2 text-3xl" style="bottom: 4%;">🚀</div>
+                </div>
+                <!-- P2 專屬題目區 -->
+                <div class="col-span-9 flex flex-col justify-between space-y-2.5">
+                  <div class="flex items-center justify-between text-[11px]">
+                    <span id="p2-q-tag" class="text-purple-300 font-bold">題目</span>
+                    <span id="p2-status-toast" class="text-amber-300 font-black">+1層 / -2層</span>
+                  </div>
+                  <p id="p2-q-text" class="text-xs sm:text-sm font-bold text-white leading-snug"></p>
+                  <div id="p2-options-grid" class="grid grid-cols-1 gap-2"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      loadNextRocketQuestionForPlayer(1);
+      if (rocketMode === '2p') {
+        loadNextRocketQuestionForPlayer(2);
+      } else {
+        rocketBotTimer = setInterval(() => {
+          if (!rocketGameActive) return;
+          p2Layer = Math.min(20, p2Layer + 1);
+          updateRocketPositionsUI();
+          if (p2Layer >= 20) {
+            endRocketGame('bot_win');
+          }
+        }, botSpeed);
+      }
+
+      rocketCountdownTimer = setInterval(() => {
+        if (!rocketGameActive) return;
+        rocketTimeLeft -= 1;
+        updateRocketTimerUI();
+        if (rocketTimeLeft <= 0) {
+          endRocketGame('timeout');
+        }
+      }, 1000);
+    }
+
+    function updateRocketTimerUI() {
+      const disp = document.getElementById('rocket-timer-display');
+      if (!disp) return;
+      const mins = String(Math.floor(Math.max(0, rocketTimeLeft) / 60)).padStart(2, '0');
+      const secs = String(Math.max(0, rocketTimeLeft) % 60).padStart(2, '0');
+      disp.textContent = `${mins}:${secs}`;
+    }
+
+    function updateRocketPositionsUI() {
+      const p1Num = document.getElementById('p1-layer-num');
+      const p2Num = document.getElementById('p2-layer-num');
+      if (p1Num) p1Num.textContent = p1Layer;
+      if (p2Num) p2Num.textContent = p2Layer;
+
+      const p1Sprite = document.getElementById('p1-rocket-sprite');
+      if (p1Sprite) {
+        const pct = 4 + (p1Layer / 20) * 78;
+        p1Sprite.style.bottom = `${pct}%`;
+      }
+
+      if (rocketMode === 'bot') {
+        const botBar = document.getElementById('bot-layer-bar');
+        const botPct = document.getElementById('bot-progress-pct');
+        const pctVal = Math.round((p2Layer / 20) * 100);
+        if (botBar) botBar.style.width = `${pctVal}%`;
+        if (botPct) botPct.textContent = `${pctVal}%`;
+      } else {
+        const p2Sprite = document.getElementById('p2-rocket-sprite');
+        if (p2Sprite) {
+          const pct2 = 4 + (p2Layer / 20) * 78;
+          p2Sprite.style.bottom = `${pct2}%`;
+        }
+      }
+    }
+
+    function loadNextRocketQuestionForPlayer(playerNum) {
+      const qObj = getRandomRocketQuestion();
+      if (playerNum === 1) p1CurrentQ = qObj;
+      else p2CurrentQ = qObj;
+
+      const tagEl = document.getElementById(`p${playerNum}-q-tag`);
+      const textEl = document.getElementById(`p${playerNum}-q-text`);
+      const gridEl = document.getElementById(`p${playerNum}-options-grid`);
+      if (!tagEl || !textEl || !gridEl) return;
+
+      tagEl.textContent = qObj.tag;
+      textEl.textContent = qObj.q;
+
+      const isCompact = rocketMode === '2p';
+      const keyHints = playerNum === 1 ? ['W', 'A', 'S', 'D'] : ['1', '2', '3', '4'];
+      const keyBadgeColor = playerNum === 1
+        ? 'bg-sky-600 text-white border-sky-300/60'
+        : 'bg-purple-600 text-white border-purple-300/60';
+
+      gridEl.innerHTML = qObj.shuffledOptions.map((opt, idx) => `
+        <button type="button" id="rocket-p${playerNum}-opt-${idx}" onclick="handleRocketAnswer(${playerNum}, ${idx})" class="text-left ${isCompact ? 'p-2.5 text-xs' : 'p-3.5 text-xs sm:text-sm'} rounded-xl bg-slate-800 hover:bg-indigo-800 border border-slate-600 font-bold text-white transition active:scale-98 flex items-center gap-2.5">
+          <kbd class="px-2 py-0.5 rounded-md border text-[11px] font-black font-mono flex-shrink-0 ${keyBadgeColor}">${keyHints[idx]}</kbd>
+          <span>${opt}</span>
+        </button>
+      `).join('');
+    }
+
+    function handleRocketAnswer(playerNum, selectedIdx) {
+      if (!rocketGameActive) return;
+      const qObj = playerNum === 1 ? p1CurrentQ : p2CurrentQ;
+      if (!qObj) return;
+
+      const isCorrect = selectedIdx === qObj.shuffledAnswer;
+      const toastEl = document.getElementById(`p${playerNum}-status-toast`);
+
+      if (playerNum === 1) {
+        if (isCorrect) {
+          p1Layer = Math.min(20, p1Layer + 1);
+          if (toastEl) {
+            toastEl.textContent = '🚀 答對！上升 +1 層！';
+            toastEl.className = 'text-xs font-black text-emerald-400';
+          }
+        } else {
+          p1Layer = Math.max(0, p1Layer - 2);
+          if (toastEl) {
+            toastEl.textContent = '💥 答錯！下降 -2 層！';
+            toastEl.className = 'text-xs font-black text-rose-400';
+          }
+        }
+      } else {
+        if (isCorrect) {
+          p2Layer = Math.min(20, p2Layer + 1);
+          if (toastEl) {
+            toastEl.textContent = '🚀 答對！上升 +1 層！';
+            toastEl.className = 'text-xs font-black text-emerald-400';
+          }
+        } else {
+          p2Layer = Math.max(0, p2Layer - 2);
+          if (toastEl) {
+            toastEl.textContent = '💥 答錯！下降 -2 層！';
+            toastEl.className = 'text-xs font-black text-rose-400';
+          }
+        }
+      }
+
+      updateRocketPositionsUI();
+
+      if (p1Layer >= 20) {
+        endRocketGame('p1_win');
+        return;
+      }
+      if (p2Layer >= 20) {
+        endRocketGame(rocketMode === 'bot' ? 'bot_win' : 'p2_win');
+        return;
+      }
+
+      loadNextRocketQuestionForPlayer(playerNum);
+    }
+
+    function endRocketGame(reason) {
+      stopRocketTimers();
+      const modal = document.getElementById('rocket-result-modal');
+      const emojiEl = document.getElementById('rocket-result-emoji');
+      const titleEl = document.getElementById('rocket-result-title');
+      const descEl = document.getElementById('rocket-result-desc');
+
+      let winner = '';
+      if (reason === 'p1_win') winner = 'p1';
+      else if (reason === 'p2_win') winner = 'p2';
+      else if (reason === 'bot_win') winner = 'bot';
+      else {
+        // 時間到比層數
+        if (p1Layer > p2Layer) winner = 'p1';
+        else if (p2Layer > p1Layer) winner = rocketMode === 'bot' ? 'bot' : 'p2';
+        else winner = 'draw';
+      }
+
+      if (winner === 'p1') {
+        playerState.rocketWins = (playerState.rocketWins || 0) + 1;
+        addXP(40);
+        emojiEl.textContent = '🏆';
+        titleEl.textContent = rocketMode === 'bot' ? '🎉 恭喜你擊敗 AI 電腦！' : '🎉 玩家 1（藍星號）獲勝！';
+        descEl.textContent = rocketMode === 'bot'
+          ? `最終高度：你（第 ${p1Layer} 層） vs AI 電腦（第 ${p2Layer} 層）。獲得 +40 XP 與 1 次火箭勝場！`
+          : `最終高度：玩家 1（第 ${p1Layer} 層） vs 玩家 2（第 ${p2Layer} 層）。獲得 +40 XP！`;
+      } else if (winner === 'p2') {
+        addXP(20);
+        emojiEl.textContent = '👑';
+        titleEl.textContent = '🎉 玩家 2（紫焰號）獲勝！';
+        descEl.textContent = `最終高度：玩家 2（第 ${p2Layer} 層） vs 玩家 1（第 ${p1Layer} 層）。雙方均獲得參賽獎勵 +20 XP！`;
+      } else if (winner === 'bot') {
+        emojiEl.textContent = '🤖';
+        titleEl.textContent = 'AI 電腦率先抵達太空站！';
+        descEl.textContent = `最終高度：AI 電腦（第 ${p2Layer} 層） vs 你（第 ${p1Layer} 層）。再接再厲，再挑戰一次吧！`;
+      } else {
+        addXP(25);
+        emojiEl.textContent = '🤝';
+        titleEl.textContent = '勢均力敵！平手！';
+        descEl.textContent = `1 分鐘時間到，雙方同時停留在第 ${p1Layer} 層！獲得 +25 XP！`;
+      }
+
+      modal.classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 十、頁面載入與關閉自動存檔初始化 + 電腦版火箭鍵盤監聽 (WASD / 1234)
+    // =========================================================================
+    window.addEventListener('keydown', (e) => {
+      if (!rocketGameActive) return;
+      const activeTag = document.activeElement?.tagName?.toLowerCase();
+      if (activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select') return;
+
+      const key = e.key.toLowerCase();
+      const p1Map = { w: 0, a: 1, s: 2, d: 3 };
+      const p2Map = { '1': 0, '2': 1, '3': 2, '4': 3 };
+
+      if (key in p1Map) {
+        e.preventDefault();
+        const idx = p1Map[key];
+        const btn = document.getElementById(`rocket-p1-opt-${idx}`);
+        if (btn) btn.classList.add('ring-2', 'ring-amber-300');
+        handleRocketAnswer(1, idx);
+      } else if (rocketMode === '2p' && key in p2Map) {
+        e.preventDefault();
+        const idx = p2Map[key];
+        const btn = document.getElementById(`rocket-p2-opt-${idx}`);
+        if (btn) btn.classList.add('ring-2', 'ring-amber-300');
+        handleRocketAnswer(2, idx);
+      }
+    });
+
+    window.addEventListener('beforeunload', () => {
+      savePlayerState();
+    });
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      initStreakFilterDropdown();
+      initRocketScopeDropdown();
+      await loadPlayerState();
+      refreshAllViews();
+    });
+  </script>
+</body>
+</html>
